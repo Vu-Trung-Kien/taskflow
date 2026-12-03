@@ -126,5 +126,5 @@ Quyền hạn của người dùng trong hệ thống gắn liền với từng 
 - [Thiết kế Cơ sở Dữ liệu](../architecture/database.md)
 - [Quyết định Kiến trúc (ADR)](../architecture/decisions.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)
-- [Lộ trình Phát triển](../project/roadmap.md)
+- [Các mốc đã hoàn thành](../project/roadmap.md)
 - [Báo cáo Tiến độ Phát triển](../project/progress.md)

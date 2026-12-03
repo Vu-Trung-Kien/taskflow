@@ -61,7 +61,7 @@ docs/
 
 ### 2.7. Quản lý Dự án (`project/`)
 - [**Báo cáo Tiến độ & Lịch sử Phát triển**](project/progress.md): Chi tiết các mốc phát triển theo tuần, ma trận trạng thái hệ thống và lộ trình hoàn thiện.
-- [**Lộ trình Phát triển**](project/roadmap.md): Kế hoạch các tính năng tiếp theo: Dịch vụ Email SES/MailHog `[CHƯA LÀM]`, Recurring Tasks `[CHƯA LÀM]`, Tự động backup DB.
+- [**Các mốc đã hoàn thành**](project/roadmap.md): Thông báo sắp đến hạn, cập nhật tài khoản, triển khai HTTPS và tài liệu API.
 - [**Vấn đề Tồn đọng & Điểm lệch Kỹ thuật**](project/known-issues.md): Bảng đối chiếu các điểm lệch giữa mã nguồn, migration và tài liệu; các hạng mục tối ưu hóa mã nguồn.
 
 ---
@@ -78,4 +78,4 @@ docs/
   3. Xem xét các yêu cầu bảo mật trong [Kiến trúc bảo mật](architecture/security.md).
 - **Dành cho Product Owner / QA**:
   1. Xem [Yêu cầu Hệ thống](overview/requirements.md) để nắm phạm vi chức năng và tiêu chí nghiệm thu.
-  2. Theo dõi các hạng mục còn lại trong [lộ trình](project/roadmap.md).
+  2. Xem [các mốc đã hoàn thành](project/roadmap.md).

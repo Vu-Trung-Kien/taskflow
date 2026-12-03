@@ -78,6 +78,6 @@ Tài liệu này ghi nhận toàn bộ quá trình phát triển dự án **Task
 
 ---
 
-## 3. Hạng mục tiếp theo
+## 3. Mốc hoàn thành và phát hành
 
-Xem [lộ trình phát triển](roadmap.md) để theo dõi các công việc còn lại và [tổng kết production](../operations/production-retrospective.md) để xem quá trình phát hành trên AWS.
+Xem [các mốc đã hoàn thành](roadmap.md) và [tổng kết production](../operations/production-retrospective.md).

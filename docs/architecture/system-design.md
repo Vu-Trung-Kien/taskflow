@@ -193,6 +193,6 @@ Dưới đây là ma trận trạng thái các thành phần hạ tầng và d�
 - [Thiết kế Cơ sở Dữ liệu](database.md)
 - [Quyết định Kiến trúc (ADR)](decisions.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)
-- [Lộ trình Phát triển](../project/roadmap.md)
+- [Các mốc đã hoàn thành](../project/roadmap.md)
 - [Hướng dẫn Triển khai Production](../../deploy/README.md)
 - [Hạ tầng AWS bằng Terraform](../../infra/terraform/README.md)

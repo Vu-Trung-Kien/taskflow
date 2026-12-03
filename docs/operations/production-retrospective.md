@@ -48,4 +48,4 @@ Readiness xác nhận đường đi từ Caddy qua API tới PostgreSQL. Endpoin
 
 ## Bài học
 
-Thứ tự phát hành rất quan trọng. Backend phải sẵn sàng trên đúng EC2 trước khi Caddy có thể chuyển tiếp API, còn DNS công khai phải trỏ đúng IP trước khi Caddy có thể cấp chứng chỉ. Khi có lỗi, mình lần theo từng chặng bằng log GitHub Actions, CloudTrail, kết quả SSM và log Caddy để xác định bước nào đã chạy và bước nào bị chặn. Sau mốc ứng dụng chạy được qua HTTPS, các hạng mục vận hành còn lại gồm sao lưu định kỳ, diễn tập khôi phục và giám sát. [Lộ trình](../project/roadmap.md)
+Thứ tự phát hành rất quan trọng. Backend phải sẵn sàng trên đúng EC2 trước khi Caddy có thể chuyển tiếp API, còn DNS công khai phải trỏ đúng IP trước khi Caddy có thể cấp chứng chỉ. Khi có lỗi, mình lần theo từng chặng bằng log GitHub Actions, CloudTrail, kết quả SSM và log Caddy để xác định bước nào đã chạy và bước nào bị chặn. Sau mốc ứng dụng chạy được qua HTTPS, các hạng mục vận hành còn lại gồm sao lưu định kỳ, diễn tập khôi phục và giám sát.
