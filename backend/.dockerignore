@@ -7,3 +7,13 @@ coverage
 *.log
 *.tsbuildinfo
 src/generated/prisma
+
+# Development-only files are exercised by CI before image builds.
+test/
+**/*.spec.ts
+README.md
+jest.config.ts
+.oxlintrc.json
+.prettierrc
+.env.example
+skills-lock.json

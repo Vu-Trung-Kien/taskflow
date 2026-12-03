@@ -1,3 +1,5 @@
-node_modules
-*.tsbuildinfo
-.env*
+# The release image consumes the Caddy configuration and the built site.
+**
+!Caddyfile
+!dist/
+!dist/**

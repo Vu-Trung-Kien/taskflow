@@ -14,7 +14,11 @@ credentials
 *.tfstate
 *.tfstate.*
 *.tfvars
+*.tfvars.json
 !*.tfvars.example
+!*.tfvars.json.example
+*.tfplan
+tfplan
 *.tfbackend
 infra/terraform/backend.hcl
 crash.log
