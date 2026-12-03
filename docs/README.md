@@ -6,7 +6,6 @@ Chào mừng bạn đến với bộ tài liệu kỹ thuật của dự án **T
 
 ## 1. Trạng thái Hệ thống
 
-- [**STATE.md**](STATE.md): Báo cáo hiện trạng hệ thống, snapshot tiến độ qua các mốc phát triển, ma trận môi trường xác minh (Local vs EC2 Production) và kết quả đối chiếu giữa mã nguồn và thực tế.
 
 ---
 
@@ -15,7 +14,6 @@ Chào mừng bạn đến với bộ tài liệu kỹ thuật của dự án **T
 ```text
 docs/
 ├── README.md                      # [Mục lục trung tâm]
-├── STATE.md                       # [Hiện trạng hệ thống & snapshot tiến độ]
 ├── overview/                      # [Tổng quan sản phẩm & Yêu cầu]
 ├── architecture/                  # [Thiết kế kiến trúc, DB & An toàn thông tin]
 ├── modules/                       # [Đặc tả kỹ thuật từng module nghiệp vụ]
@@ -54,15 +52,16 @@ docs/
 - [**Quy ước Lập trình & Checklists**](development/conventions.md): Quy ước TypeScript strict, validation DTO, checklist thêm tính năng mới và checklist PR có migration (mô hình Expand/Contract).
 
 ### 2.6. Vận hành & Hạ tầng (`operations/`)
-- [**Quy trình Triển khai Production**](operations/deployment.md): Pipeline CI/CD GitHub Actions, phát hành qua AWS SSM Run Command, cơ chế rollback ứng dụng và kế hoạch triển khai Frontend static build + reverse proxy Caddy `[CHƯA LÀM]`.
-- [**Tổng quan Hạ tầng AWS**](operations/aws-infrastructure.md): Tổng hợp 26 tài nguyên Terraform (VPC, EC2 t3.small, EBS mã hóa, S3 attachments/backups, ECR, IAM OIDC, Parameter Store).
+- [**Quy trình Triển khai Production**](operations/deployment.md): Phát hành backend và frontend qua GitHub Actions, AWS Systems Manager và Caddy, kèm các bước kiểm tra và khôi phục.
+- [**Từ môi trường local đến production**](operations/production-retrospective.md): Bài tổng kết lần đưa TaskFlow lên AWS, cách xử lý sự cố và xác minh bản phát hành.
+- [**Tổng quan Hạ tầng AWS**](operations/aws-infrastructure.md): Tổng hợp các tài nguyên Terraform (VPC, EC2 t3.small, EBS mã hóa, S3 attachments/backups, ECR, IAM OIDC, Parameter Store).
 - [Hướng dẫn Triển khai Chi tiết](../deploy/README.md): Quy trình SSM Run Command và các tham số Parameter Store production.
 - [Thiết lập Hạ tầng AWS bằng Terraform](../infra/terraform/README.md): Cấu hình mã nguồn Terraform cho production.
-- [Khởi tạo Terraform State Bootstrap](../infra/bootstrap/README.md): Khởi tạo S3 bucket và DynamoDB lock table cho Terraform state.
+- [Khởi tạo Terraform State Bootstrap](../infra/bootstrap/README.md): Khởi tạo S3 bucket cho Terraform state. Production dùng S3 lockfile.
 
 ### 2.7. Quản lý Dự án (`project/`)
 - [**Báo cáo Tiến độ & Lịch sử Phát triển**](project/progress.md): Chi tiết các mốc phát triển theo tuần, ma trận trạng thái hệ thống và lộ trình hoàn thiện.
-- [**Lộ trình Phát triển**](project/roadmap.md): Kế hoạch các tính năng tiếp theo: Dịch vụ Email SES/MailHog `[CHƯA LÀM]`, Recurring Tasks `[CHƯA LÀM]`, Frontend Caddy `[CHƯA LÀM]`, Tự động backup DB.
+- [**Lộ trình Phát triển**](project/roadmap.md): Kế hoạch các tính năng tiếp theo: Dịch vụ Email SES/MailHog `[CHƯA LÀM]`, Recurring Tasks `[CHƯA LÀM]`, Tự động backup DB.
 - [**Vấn đề Tồn đọng & Điểm lệch Kỹ thuật**](project/known-issues.md): Bảng đối chiếu các điểm lệch giữa mã nguồn, migration và tài liệu; các hạng mục tối ưu hóa mã nguồn.
 
 ---
@@ -74,9 +73,9 @@ docs/
   2. Đọc [Tổng quan Sản phẩm](overview/product-overview.md) và [Yêu cầu Hệ thống](overview/requirements.md).
   3. Tìm hiểu [Thiết kế Kiến trúc](architecture/system-design.md) và [Cơ sở Dữ liệu](architecture/database.md).
 - **Dành cho Kỹ sư DevOps / Vận hành**:
-  1. Đọc [STATE.md](STATE.md) để nắm hiện trạng triển khai.
+  1. Đọc [tổng kết triển khai](operations/production-retrospective.md) để nắm hiện trạng production.
   2. Đọc [Hướng dẫn Triển khai](../deploy/README.md) và [Terraform Infrastructure](../infra/terraform/README.md).
-  3. Xem xét các yêu cầu bảo mật trong [Thiết kế Kiến trúc](architecture/system-design.md#8-các-ràng-buộc-bảo-mật).
+  3. Xem xét các yêu cầu bảo mật trong [Kiến trúc bảo mật](architecture/security.md).
 - **Dành cho Product Owner / QA**:
   1. Xem [Yêu cầu Hệ thống](overview/requirements.md) để nắm phạm vi chức năng và tiêu chí nghiệm thu.
-  2. Theo dõi tiến độ tại [STATE.md](STATE.md).
+  2. Theo dõi các hạng mục còn lại trong [lộ trình](project/roadmap.md).

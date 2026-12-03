@@ -6,12 +6,12 @@ Tài liệu này ghi lại các quyết định kiến trúc quan trọng của 
 
 ## ADR-001: Triển khai Frontend phục vụ môi trường Production
 
-- **Trạng thái**: `[CHƯA LÀM]`
+- **Trạng thái**: `[ĐÃ TRIỂN KHAI]`
 - **Ngày quyết định**: 2026-11-07
 - **Người đề xuất**: Tech Lead / DevOps Team
 
 ### Bối cảnh
-Frontend của TaskFlow hiện tại được viết bằng React 19, TypeScript và Vite. Trong môi trường phát triển local, frontend chạy qua Vite dev server và sử dụng dev server proxy để chuyển tiếp các API request tới backend NestJS (`http://localhost:3000`). Tuy nhiên, ở môi trường production trên EC2, backend đang bind vào port 3000 trên loopback và chưa có giải pháp phục vụ giao diện người dùng tĩnh cũng như reverse proxy công khai.
+Frontend của TaskFlow hiện tại được viết bằng React 19, TypeScript và Vite. Trong môi trường phát triển local, frontend chạy qua Vite dev server và sử dụng dev server proxy để chuyển tiếp các API request tới backend NestJS (`http://localhost:3000`). Tuy nhiên, ở giai đoạn trước khi phát hành frontend, API trên EC2 chỉ mở cổng 3000 trên loopback. Cần một điểm vào HTTPS chung cho giao diện và API.
 
 ### Các phương án cân nhắc
 1. **Phương án 1: AWS S3 Static Hosting kết hợp CloudFront CDN**
@@ -30,7 +30,7 @@ Frontend của TaskFlow hiện tại được viết bằng React 19, TypeScript
 - Trách nhiệm của Caddy:
   1. Phục vụ các tệp tĩnh từ bản build production của frontend.
   2. Định tuyến (reverse proxy) các request có prefix `/api/` (hoặc trực tiếp các endpoint backend) về container API NestJS.
-  3. Tự động kích hoạt HTTPS khi có domain công khai `[CHƯA LÀM - Chưa quyết định domain]`.
+  3. Cấp và gia hạn chứng chỉ HTTPS tự động cho tên miền production.
 
 ### Quy trình phát hành
 

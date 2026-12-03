@@ -6,7 +6,7 @@ Tài liệu này hướng dẫn chi tiết quy trình thiết lập môi trườ
 
 ## 1. Yêu cầu Hệ thống (Prerequisites)
 
-- **Node.js**: Phiên bản 20.x hoặc 22.x LTS.
+- **Node.js**: Phiên bản 24, cùng phiên bản chính với CI.
 - **npm**: Đi kèm với Node.js.
 - **Docker & Docker Compose**: Docker Engine 24+ và Docker Compose v2+.
 - **Git**: Quản lý mã nguồn.
@@ -47,12 +47,14 @@ DATABASE_URL="postgresql://taskflow:change_me_local_only@127.0.0.1:5432/taskflow
 
 ---
 
+Khi chạy NestJS trực tiếp trên host, đặt `S3_ENDPOINT=http://localhost:8333` trong `backend/.env`. Khớp các thông số S3 với `.env` ở thư mục gốc và đặt `JWT_ACCESS_SECRET` ngẫu nhiên.
+
 ## 3. Khởi chạy Dịch vụ Nền tảng với Docker Compose
 
 Tại thư mục gốc dự án, khởi chạy PostgreSQL, SeaweedFS (S3 emulator) và MailHog:
 
 ```bash
-docker compose up -d postgres seaweedfs mailhog
+docker compose up -d --wait postgres seaweedfs mailhog
 ```
 
 Các cổng dịch vụ được bind vào loopback máy host (`127.0.0.1`):
@@ -72,8 +74,8 @@ Các cổng dịch vụ được bind vào loopback máy host (`127.0.0.1`):
    ```
 2. Sinh mã nguồn Prisma Client và áp dụng migration:
    ```bash
-   npm run db:generate
-   npm run db:migrate:dev
+   npm run db:generate -- --config prisma7.config.ts
+   npm run db:migrate:deploy -- --config prisma7.config.ts
    ```
 3. Khởi động backend ở chế độ phát triển (hot-reload):
    ```bash
@@ -100,10 +102,10 @@ Mở một cửa sổ terminal mới:
 
 ---
 
-## 6. Chạy Toàn bộ Hệ thống trong Docker Compose
+## 6. Chạy API trong Docker Compose
 
-Nếu không muốn cài đặt Node.js trên máy host, có thể khởi chạy toàn bộ backend API cùng các dịch vụ phụ trợ trong container:
+Sau khi áp dụng migration như ở bước 4, có thể chạy API trong container thay cho tiến trình NestJS trên host:
 ```bash
-docker compose up --build
+docker compose up --build api
 ```
-API sẽ lắng nghe tại `http://localhost:3000`.
+API lắng nghe tại `http://localhost:3000`. Dừng API trên host trước khi chạy để giải phóng cổng 3000. Frontend local vẫn chạy bằng Vite.

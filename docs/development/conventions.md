@@ -15,7 +15,7 @@ Tài liệu này quy định các chuẩn mực viết mã, nguyên tắc phân 
   - Mọi tham số định danh trên URL phải được bọc qua `ParseUUIDPipe`.
   - Các chuỗi văn bản nhận từ người dùng phải được cắt khoảng trắng thừa qua `@Transform(({ value }) => typeof value === 'string' ? value.trim() : value)`.
 - **Nguyên tắc Phân quyền RBAC**:
-  - Mọi endpoint có tham số `:projectId` bắt buộc phải kiểm tra quyền sở hữu hoặc thành viên thông qua `ProjectAccessService.requireMembership(projectId, userId)` hoặc `ProjectAccessService.requireRole(projectId, userId, [OWNER, MEMBER])`.
+  - Mọi endpoint có tham số `:projectId` bắt buộc phải kiểm tra quyền sở hữu hoặc thành viên thông qua `ProjectAccessService.requireMembership(projectId, userId)` hoặc `ProjectAccessService.requireEditor(projectId, userId)`.
   - Tuyệt đối không chỉ dựa vào việc ẩn nút bấm trên giao diện frontend để bảo vệ tài nguyên.
 - **Bảo vệ Thông tin Nhạy cảm**:
   - Không ghi log chứa access token, refresh token, mật khẩu hoặc connection string.
@@ -34,8 +34,8 @@ Khi phát triển một tính năng nghiệp vụ mới, lập trình viên cầ
 
 - [ ] **1. Cơ sở dữ liệu (Nếu có thay đổi schema)**:
   - [ ] Khai báo model/field trong `backend/prisma/schema.prisma`.
-  - [ ] Chạy `npm run db:migrate:dev --name <ten_tinh_nang>` để sinh migration.
-  - [ ] Chạy `npm run db:generate` để cập nhật Prisma Client.
+  - [ ] Chạy `npm run db:migrate:dev -- --config prisma7.config.ts --name <ten_tinh_nang>` để sinh migration.
+  - [ ] Chạy `npm run db:generate -- --config prisma7.config.ts` để cập nhật Prisma Client.
 - [ ] **2. DTO & Validation**:
   - [ ] Tạo file DTO tương ứng trong thư mục `dto/` của module.
   - [ ] Gắn các decorator kiểm tra kiểu, độ dài tối đa, định dạng hợp lệ.

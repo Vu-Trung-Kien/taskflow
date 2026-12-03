@@ -6,7 +6,7 @@ Tài liệu này quy định các bước và câu lệnh thực thi kiểm tra 
 
 ## 1. Kiểm tra Chất lượng Mã nguồn Backend
 
-Mọi câu lệnh dưới đây được thực thi từ thư mục `backend/`:
+Chạy từ `backend/` sau khi cài dependency và tạo Prisma Client theo [hướng dẫn local](local-setup.md).
 
 ### 1.1. Phân tích Tĩnh (Linting với Oxlint)
 Dự án sử dụng `oxlint` tốc độ cao với chế độ kiểm tra type-aware:
@@ -41,7 +41,7 @@ Kiểm thử toàn bộ luồng HTTP API kết nối tới cơ sở dữ liệu 
 ```bash
 npm run test:e2e -- --runInBand
 ```
-- **Yêu cầu**: Cần có container PostgreSQL đang chạy (qua Docker Compose) và biến môi trường `DATABASE_URL` hợp lệ trong `backend/.env`.
+- **Yêu cầu**: Cần có container PostgreSQL đang chạy (qua Docker Compose) và `DATABASE_URL` trỏ đến database kiểm thử riêng. Áp dụng migration bằng `npm run db:migrate:deploy -- --config prisma7.config.ts` trước khi chạy E2E.
 - Cấu hình E2E test nằm tại `backend/test/jest-e2e.json`.
 
 ---
@@ -67,7 +67,8 @@ Lệnh thực hiện `tsc -b && vite build` để đảm bảo mã nguồn React
 
 ## 3. Tiêu chuẩn Kiểm thử trên CI Pipeline (GitHub Actions)
 
-Mọi Pull Request gửi lên repository đều được kiểm tra tự động qua 3 job độc lập trong `.github/workflows/ci.yml`:
+Mọi Pull Request gửi lên repository đều được kiểm tra tự động qua 4 job độc lập trong `.github/workflows/ci.yml`:
 1. **Job `test`**: Thực thi `npm run lint`, `npm run typecheck`, và `npm test`.
-2. **Job `e2e`**: Khởi tạo service container `postgres:16-alpine`, chạy `npx prisma migrate deploy` và thực thi `npm run test:e2e`.
-3. **Job `image`**: Build multi-stage Docker image và quét lỗ hổng an ninh với Aqua Security Trivy. Pipeline sẽ bị chặn nếu phát hiện lỗ hổng nghiêm trọng (CRITICAL/HIGH) đã có bản vá.
+2. **Job `e2e`**: Khởi tạo service container `postgres:16`, tạo Prisma Client, áp dụng migration và thực thi `npm run test:e2e`.
+3. **Job `frontend`**: Cài dependency, chạy Vitest và build React.
+4. **Job `image`**: Build multi-stage Docker image và quét lỗ hổng an ninh với Aqua Security Trivy. Pipeline sẽ bị chặn nếu phát hiện lỗ hổng nghiêm trọng (CRITICAL/HIGH) đã có bản vá.

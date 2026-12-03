@@ -41,28 +41,23 @@ Tài liệu này ghi nhận kế hoạch phát triển các tính năng nghiệp
   - Đổi mật khẩu chủ động (`POST /auth/change-password`) `[ĐÃ HOÀN TẤT]`: Xác thực Argon2id, chống trùng mật khẩu, băm Argon2id và thu hồi các phiên đăng nhập khác.
 - **Chức năng tiếp tục phát triển**:
   - Quên mật khẩu và gửi token khôi phục mật khẩu qua Email `[CHƯA LÀM]`.
-  - Cập nhật thông tin cá nhân (tên hiển thị, avatar) `[CHƯA LÀM]`.
+  - Cập nhật avatar `[CHƯA LÀM]`. Sửa tên hiển thị đã có qua `PATCH /auth/profile`.
 
 ---
 
-## 4. Quản lý Cờ tính năng (Feature Flags) `[CHƯA LÀM]`
+## 5. Quản lý Cờ tính năng (Feature Flags) `[CHƯA LÀM]`
 
 - **Mục tiêu**: Cho phép bật/tắt linh hoạt các module hoặc tính năng thử nghiệm tại runtime mà không cần triển khai lại mã nguồn.
 - **Thiết kế dự kiến**: Quản lý cờ tính năng trong database hoặc SSM Parameter Store, cung cấp Guard cho API và hook cho frontend.
 
 ---
 
-## 5. Hạ tầng Vận hành, DevOps & Bảo mật
+## 6. Hạ tầng Vận hành, DevOps & Bảo mật
 
-- **Triển khai Frontend Production bằng Caddy** `[CHƯA LÀM]`:
-  - Đóng gói bản build static của React.
-  - Cấu hình Caddy chạy trong Docker Compose trên cùng EC2 để phục vụ static build và làm reverse proxy `/api` sang backend NestJS.
-- **Cấu hình Domain & HTTPS tự động** `[CHƯA LÀM]`:
-  - Cấu hình domain công khai trỏ về IP của máy chủ EC2.
-  - Kích hoạt tính năng tự động cấp chứng chỉ TLS qua Let's Encrypt của Caddy.
+- **Frontend production và HTTPS** đã triển khai bằng Caddy trên EC2. Xem [tổng kết phát hành](../operations/production-retrospective.md).
 - **Tự động sao lưu Database lên S3 & Diễn tập Khôi phục** `[CHƯA LÀM]`:
   - Thiết lập cron job hoặc systemd service chạy `pg_dump` định kỳ hàng ngày, nén và tải lên S3 bucket backup đã tạo bằng Terraform.
-  - Thiết lập lifecycle policy trên S3 bucket để xóa backup cũ theo số ngày quy định.
+  - Sử dụng lifecycle policy đã khai báo trong Terraform để hết hạn bản sao lưu theo `backup_retention_days`.
   - Xây dựng quy trình và kịch bản diễn tập khôi phục dữ liệu (DR Drill).
 - **Giám sát & Cảnh báo (Monitoring & Alerting)** `[CHƯA LÀM]`:
   - Expose endpoint Prometheus metrics `/metrics` từ backend NestJS.
@@ -70,4 +65,4 @@ Tài liệu này ghi nhận kế hoạch phát triển các tính năng nghiệp
   - Cấu hình CloudWatch Alarms gửi cảnh báo khi hệ thống gặp sự cố.
 - **Rate Limiting & API Documentation**:
   - Cài đặt `@nestjs/throttler` bảo vệ endpoint xác thực (`/auth/login`, `/auth/register`) `[ĐÃ HOÀN TẤT]`.
-  - Tích hợp tài liệu Swagger / OpenAPI tại endpoint `/api-docs` `[CHƯA LÀM]`.
+  - Swagger/OpenAPI đã có tại `/api-docs` khi truy cập trực tiếp API.

@@ -255,7 +255,6 @@ Nhằm đảm bảo tốc độ truy vấn khi dữ liệu tăng trưởng, các
 ## 6. Tài liệu Liên quan
 
 - [Mục lục Tài liệu](../README.md)
-- [Trạng thái Hệ thống](../STATE.md)
 - [Tổng quan Sản phẩm](../overview/product-overview.md)
 - [Thiết kế Kiến trúc Hệ thống](system-design.md)
 - [Quyết định Kiến trúc (ADR)](decisions.md)

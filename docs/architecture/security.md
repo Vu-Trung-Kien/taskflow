@@ -140,12 +140,12 @@ TaskFlow áp dụng mô hình phân quyền dựa trên vai trò (Role-Based Acc
 | Khởi tạo presigned URL & upload tệp đính kèm | V | V | X |
 | Xóa tệp đính kèm | V | X | X |
 | Thêm / Xóa thành viên dự án, đổi vai trò thành viên | V | X | X |
-| Chuyển giao quyền sở hữu dự án (`transfer-owner`) | V | X | X |
+| Chuyển giao quyền sở hữu dự án (`PATCH /projects/:projectId/owner`) | V | X | X |
 | Lưu trữ (Archive) & Khôi phục dự án | V | X | X |
 | Xem metrics dashboard & Xuất báo cáo CSV | V | V | V |
 
 ### 3.2. Tính Toàn vẹn Dữ liệu Phân quyền
-- **Chuyển giao quyền Owner nguyên tử (Atomic Transfer)**: Quá trình chuyển quyền sở hữu dự án (`POST /projects/:projectId/transfer-owner`) được bọc trong một Prisma Database Transaction duy nhất:
+- **Chuyển giao quyền Owner nguyên tử (Atomic Transfer)**: Quá trình chuyển quyền sở hữu dự án (`PATCH /projects/:projectId/owner`) được bọc trong một Prisma Database Transaction duy nhất:
   1. Hạ vai trò Owner hiện tại xuống `MEMBER`.
   2. Nâng vai trò của thành viên chỉ định lên `OWNER`.
   3. Cập nhật trường `owner_id` của bảng `projects`.
@@ -159,17 +159,17 @@ TaskFlow áp dụng mô hình phân quyền dựa trên vai trò (Role-Based Acc
 Tệp tải lên là một trong những bề mặt tấn công rủi ro nhất (mã độc, khai thác bộ nhớ server, tấn công lưu trữ). TaskFlow áp dụng mô hình cách ly hoàn toàn qua Amazon S3:
 
 ### 4.1. Quy trình Tải tệp Presigned URL 3 Bước
-Hệ thống **không nhận luồng tệp (file stream) trực tiếp qua server backend**, loại bỏ hoàn toàn nguy cơ cạn kiệt bộ nhớ RAM hoặc tấn công Denial of Service (DoS) qua multipart upload.
-1. **Khởi tạo (`POST /projects/:projectId/tasks/:taskId/attachments/presigned-upload`)**:
+Trình duyệt tải bytes trực tiếp lên S3. API chỉ xử lý metadata, quyền truy cập và việc ký URL.
+1. **Khởi tạo (`POST /projects/:projectId/tasks/:taskId/attachments`)**:
    - Backend xác thực quyền `OWNER` hoặc `MEMBER`.
    - Kiểm tra dung lượng khai báo: giới hạn tối đa **10 MiB** (`10 * 1024 * 1024 bytes`).
    - Kiểm tra MIME type theo allowlist nghiêm ngặt: `application/pdf`, `image/gif`, `image/jpeg`, `image/png`, `image/webp`, `text/plain`.
    - Sinh S3 Presigned PUT URL có thời hạn hết hạn ngắn (**5 phút**).
-   - Đặt khóa tệp (S3 Object Key) ngẫu nhiên bằng UUIDv4 theo định dạng phân tầng: `projects/{projectId}/tasks/{taskId}/{uuid}-{sanitizedFileName}`. Điều này ngăn chặn kỹ thuật liệt kê tệp (enumeration attacks) và ghi đè tệp.
+   - Đặt khóa tệp (S3 Object Key) ngẫu nhiên bằng UUIDv4 theo định dạng phân tầng: `{projectId}/{taskId}/{uuid}`. Backend lưu khóa này trong metadata đang chờ.
 2. **Tải lên Trực tiếp**: Trình duyệt gửi trực tiếp luồng binary lên endpoint S3 qua HTTPS PUT.
-3. **Xác thực Hậu kiểm (`POST /.../confirm`)**:
-   - Trước khi lưu metadata vào database, backend gọi lệnh AWS SDK `HeadObject`.
-   - Backend xác minh tệp thực sự tồn tại trên S3 và kích thước thực tế (`ContentLength`) không vượt quá 10 MiB.
+3. **Xác thực Hậu kiểm (`POST /.../attachments/:attachmentId/complete`)**:
+   - Backend tìm metadata chờ của người tải rồi gọi AWS SDK `HeadObject`.
+   - Backend xác minh kích thước thực tế và `ContentType` khớp với metadata đã khai báo.
    - Chỉ khi kiểm tra thành công, bản ghi mới được đánh dấu hoạt động (`uploaded_at = now()`).
 
 ### 4.2. Chính sách Bảo mật Bucket S3 (Terraform Enforced)
@@ -257,12 +257,10 @@ Toàn bộ secrets môi trường production được lưu trữ tập trung t�
 ## 8. Danh mục Cải tiến An toàn Thông tin Tiếp theo (Security Roadmap)
 
 Dưới đây là các hạng mục bảo mật đã được đưa vào lộ trình hoàn thiện trong các giai đoạn tiếp theo:
-1. **Thiết lập Reverse Proxy Caddy / Nginx & HTTPS công khai `[CHƯA LÀM]`**:
-   - Tự động quản lý chứng chỉ SSL/TLS Let's Encrypt với TLS 1.3.
-   - Thiết lập header HTTP Strict Transport Security (HSTS): `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
-   - Cấu hình các HTTP Security Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy`.
-2. **Chống Tấn công Dò Mật khẩu & Brute-Force (`@nestjs/throttler`) `[CHƯA LÀM]`**:
-   - Cài đặt cơ chế giới hạn tần suất yêu cầu (Rate Limiting) trên các endpoint nhạy cảm như `POST /auth/login` (ví dụ: tối đa 5 lần thử trong 1 phút) và `POST /auth/register`.
+1. **Tăng cường cấu hình HTTP**:
+   - Caddy đã phục vụ HTTPS trên production. HSTS và các security header cần được đánh giá và cấu hình riêng.
+2. **Giới hạn tần suất xác thực**:
+   - NestJS dùng `ThrottlerGuard` cho đăng ký, đăng nhập và đổi mật khẩu. Mặc định là 10 yêu cầu trong 60 giây, cấu hình qua `AUTH_RATE_LIMIT_TTL` và `AUTH_RATE_LIMIT_MAX`.
 3. **Tự động Sao lưu Dữ liệu PostgreSQL & Diễn tập Khôi phục `[CHƯA LÀM]`**:
    - Thiết lập cron job định kỳ chạy `pg_dump`, nén file, mã hóa và đẩy lên S3 bucket `backups` đã được Terraform tạo sẵn.
    - Diễn tập khôi phục thảm họa (Disaster Recovery Drill) định kỳ.
