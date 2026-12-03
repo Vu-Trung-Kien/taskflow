@@ -141,9 +141,8 @@ hoặc quản lý giá trị secret trong Terraform state này.
 - Production root chỉ dùng state bucket hiện có để lưu Terraform state và
   lockfile. Root này khai báo riêng bucket tệp đính kèm và bucket backup.
 - Terraform plan và CI validation không chứng minh tài nguyên đã được tạo.
-- Root này chưa triển khai ứng dụng, tạo DNS công khai, cài chứng chỉ, lên lịch
+- Root này quản lý hạ tầng AWS. Workflow phát hành quản lý ứng dụng, Caddy cấp chứng chỉ và DuckDNS quản lý DNS công khai. Terraform root này cũng không lên lịch
   backup hoặc cấu hình Prometheus/Grafana. Đây là các mốc CD/vận hành riêng.
-- HTTPS công khai cần domain và DNS trỏ đến hệ thống. Domain hiện chưa được
-  quyết định.
+- Production dùng tên miền `taskflowvutrungkien.duckdns.org`. DuckDNS trỏ tới Public IPv4 của EC2.
 - PostgreSQL tiếp tục chạy trong Docker container trên EBS đã gắn; không tạo
   tài nguyên RDS.

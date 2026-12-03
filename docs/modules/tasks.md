@@ -35,7 +35,7 @@ Tài liệu này đặc tả chi tiết module Công việc (`backend/src/tasks/
 ## 3. Phụ thuộc Hai chiều (Dependencies)
 
 - **Phụ thuộc vào (Outgoing Dependencies)**:
-  - `ProjectsModule` (`ProjectAccessService`): Kiểm tra quyền ghi (`requireRole`) và quyền xem (`requireMembership`).
+  - `ProjectsModule` (`ProjectAccessService`): Kiểm tra quyền ghi (`requireEditor`) và quyền xem (`requireMembership`).
   - `NotificationsModule` (`NotificationService`): Kích hoạt thông báo in-app sự kiện gán việc và đổi trạng thái.
   - `PrismaModule` (`PrismaService`): Thao tác với các bảng `tasks`, `project_members`, `projects`.
   - `AuthModule` (`AccessTokenGuard`): Bảo vệ các route API.

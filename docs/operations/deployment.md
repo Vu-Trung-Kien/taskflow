@@ -183,7 +183,7 @@ flowchart TD
 
 > [!WARNING]
 > **Giới hạn của Cơ chế Rollback đối với Cơ sở Dữ liệu**:
-> Kịch bản rollback chỉ thay thế phiên bản ứng dụng (container `api`), **hoàn toàn không tự động rollback cấu trúc cơ sở dữ liệu (schema migrations)**. Do đó, toàn bộ migrations phải luôn tuân thủ nguyên tắc **tương thích ngược (Expand/Contract pattern)** theo quy chuẩn tại [Quy ước Phát triển](../development/conventions.md#3-checklist-pr-chứa-database-migration-expandcontract). Không thực hiện xóa cột hoặc bảng ngay trong một bước mà chưa qua chu kỳ deprecated.
+> Kịch bản rollback chỉ thay thế phiên bản ứng dụng (container `api`), **hoàn toàn không tự động rollback cấu trúc cơ sở dữ liệu (schema migrations)**. Do đó, toàn bộ migrations phải luôn tuân thủ nguyên tắc **tương thích ngược (Expand/Contract pattern)** theo quy chuẩn tại [Quy ước Phát triển](../development/conventions.md). Không thực hiện xóa cột hoặc bảng ngay trong một bước mà chưa qua chu kỳ deprecated.
 
 ### 4.3. Chính sách Vòng đời ECR (ECR Lifecycle Policy)
 - Repository ECR `taskflow-api` được cấu hình giữ tối đa **10 images gần nhất** (`countNumber: 10`).
@@ -247,6 +247,6 @@ Nếu cần truy cập máy chủ để kiểm tra:
 - [Kiến trúc An toàn Thông tin](../architecture/security.md)
 - [Tổng quan Hạ tầng AWS](aws-infrastructure.md)
 - [Quyết định Kiến trúc ADR-001 & ADR-002](../architecture/decisions.md)
-- [Đặc tả Các Luồng Hoạt động Trọng yếu](../architecture/flows.md#5-luồng-phát-hành-production-cicd-và-ssm-deploy)
+- [Đặc tả Các Luồng Hoạt động Trọng yếu](../architecture/flows.md)
 - [Quy chuẩn Kiểm thử & Code Quality](../development/testing-guide.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)

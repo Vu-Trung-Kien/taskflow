@@ -83,4 +83,4 @@ Tài liệu này ghi nhận các vấn đề tồn đọng, nợ kỹ thuật (t
     retries: 3
     start_period: 15s
   ```
-- **Kết quả**: Docker daemon có thể chủ động theo dõi và tự động phục hồi container `api` khi tiến trình gặp lỗi hoặc mất kết nối database tại runtime.
+- **Kết quả**: Docker đánh dấu container `unhealthy` khi readiness thất bại. Healthcheck không tự khởi động lại container chỉ vì mất kết nối database.

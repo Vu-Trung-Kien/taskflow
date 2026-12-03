@@ -24,7 +24,7 @@ flowchart TD
 
     subgraph GatewayTier ["2. Gateway & Reverse Proxy"]
         ViteProxy["Vite Dev Proxy (:5173 -> :3000) [ĐÃ CÓ - Local]"]
-        CaddyProxy["Caddy Web Server & Reverse Proxy [CHƯA LÀM - Production]"]
+        CaddyProxy["Caddy Web Server & Reverse Proxy (Production)"]
     end
 
     subgraph BackendTier ["3. Backend Tier (NestJS 12 - backend/src/)"]
@@ -129,10 +129,10 @@ Nhằm đảm bảo tính mở rộng, khả năng kiểm thử độc lập và
 ### 3.2. Module Dự án & Phân quyền RBAC (Projects & Access Control)
 - **Kiểm soát truy cập dựa trên vai trò (RBAC)**:
   - Cung cấp `ProjectAccessService.requireMembership(projectId, userId)` để chặn đứng lỗ hổng IDOR (Insecure Direct Object Reference). Việc một người dùng biết UUID của một dự án không cấp quyền xem hoặc sửa dữ liệu.
-  - Phương thức `ProjectAccessService.requireRole(projectId, userId, allowedRoles)` kiểm tra quyền ghi của `OWNER` và `MEMBER`.
+  - Phương thức `ProjectAccessService.requireEditor(projectId, userId)` kiểm tra quyền ghi của `OWNER` và `MEMBER`.
 - **Bất biến Chủ sở hữu duy nhất (Single Owner Invariant)**:
   - Mỗi dự án tại một thời điểm chỉ có đúng 1 thành viên giữ vai trò `OWNER`.
-  - Việc chuyển quyền sở hữu (`POST /projects/:projectId/transfer-owner`) được bọc trong một database transaction: thăng cấp thành viên đích lên `OWNER` và hạ cấp Owner hiện tại xuống `MEMBER`.
+  - Việc chuyển quyền sở hữu (`PATCH /projects/:projectId/owner`) được bọc trong một database transaction: thăng cấp thành viên đích lên `OWNER` và hạ cấp Owner hiện tại xuống `MEMBER`.
 - **Lưu trữ dự án (Project Archiving)**: Khi dự án có `archivedAt != null`, toàn bộ thao tác ghi (thêm task, bình luận, đính kèm tệp) đều bị chặn và trả về lỗi `BadRequestException`.
 
 ### 3.3. Module Công việc (Tasks)
@@ -142,9 +142,9 @@ Nhằm đảm bảo tính mở rộng, khả năng kiểm thử độc lập và
 
 ### 3.4. Module Tệp đính kèm & S3 Storage (Collaboration & Attachments)
 - **Quy trình Presigned URL 3 bước**:
-  1. *Khởi tạo*: Client gửi metadata qua API backend. Backend kiểm tra quyền ghi, kiểm tra dung lượng (≤ 10 MiB) và kiểm tra MIME type theo allowlist. Sau đó, backend sinh presigned PUT URL có thời hạn 5 phút với object key dạng `projects/{projectId}/tasks/{taskId}/{uuid}-{fileName}`.
+  1. *Khởi tạo*: Client gửi metadata qua API backend. Backend kiểm tra quyền ghi, kiểm tra dung lượng (≤ 10 MiB) và kiểm tra MIME type theo allowlist. Sau đó, backend sinh presigned PUT URL có thời hạn 5 phút với object key dạng `{projectId}/{taskId}/{uuid}`.
   2. *Tải lên*: Client trực tiếp tải bytes dữ liệu lên S3 bucket thông qua presigned URL.
-  3. *Xác thực*: Client gọi API `confirm`. Backend dùng lệnh S3 `HeadObject` để kiểm tra tệp thực sự tồn tại và có kích thước khớp với khai báo trước khi ghi nhận bản ghi `Attachment` hoàn tất (`uploadedAt = now()`).
+  3. *Xác thực*: Client gọi `POST /attachments/:attachmentId/complete` trong tài nguyên task. Backend dùng lệnh S3 `HeadObject` để kiểm tra tệp thực sự tồn tại và có kích thước khớp với khai báo trước khi ghi nhận bản ghi `Attachment` hoàn tất (`uploadedAt = now()`).
 - **Lưu trữ Local vs Production**:
   - Local dev: Sử dụng container SeaweedFS hỗ trợ đầy đủ S3 API (`http://127.0.0.1:8333`).
   - Production: Sử dụng Amazon S3 bucket được cấu hình chặn toàn bộ truy cập công khai (Block Public Access) và mã hóa AES-256 ở mức lưu trữ (SSE-S3).
@@ -170,11 +170,11 @@ Dưới đây là ma trận trạng thái các thành phần hạ tầng và d�
 | **Backend API (NestJS 12)** | Local | **[ĐÃ CÓ]** | Chạy qua Docker Compose hoặc Node.js trực tiếp trên host. |
 | **Backend API (NestJS 12)** | Production | **[ĐÃ CÓ]** | Multi-stage Dockerfile, build và scan Trivy trên CI, triển khai lên EC2 qua SSM. |
 | **Frontend SPA (React 19)** | Local | **[ĐÃ CÓ]** | Chạy qua Vite Dev Server (`:5173`), dev proxy API về `:3000`. |
-| **Frontend SPA (React 19)** | Production | **[CHƯA LÀM]** | Hướng đã chọn: Caddy trong Compose phục vụ static build trên EC2 (ADR-001). |
+| **Frontend SPA (React 19)** | Production | **[ĐÃ TRIỂN KHAI]** | Caddy phục vụ bản build React trên EC2. |
 | **Object Storage (S3)** | Local | **[ĐÃ CÓ]** | SeaweedFS S3 emulator chạy trên Docker Compose (`:8333`). |
 | **Object Storage (S3)** | Production | **[ĐÃ CÓ hạ tầng]** / **[CHƯA KIỂM CHỨNG tích hợp]** | S3 bucket riêng tư đã tạo bằng Terraform; cần kiểm thử end-to-end qua ứng dụng sau release đầu tiên. |
-| **Caddy Web Server & Reverse Proxy** | Production | **[CHƯA LÀM]** | Dự kiến chạy trong Compose trên EC2 làm reverse proxy `/api` và cấp HTTPS tự động. |
-| **Tên miền & Chứng chỉ HTTPS** | Production | **[CHƯA LÀM]** | Hiện API bind loopback trên EC2, chưa có domain công khai và SSL certificate. |
+| **Caddy Web Server & Reverse Proxy** | Production | **[ĐÃ TRIỂN KHAI]** | Compose project frontend dùng mạng Docker của backend và chuyển tiếp `/api`. |
+| **Tên miền & Chứng chỉ HTTPS** | Production | **[ĐÃ TRIỂN KHAI]** | DuckDNS trỏ về EC2. Caddy cấp và gia hạn chứng chỉ. |
 | **Hạ tầng AWS bằng Terraform** | Production | **[ĐÃ CÓ]** | Quản lý VPC, Subnet, Security Group, EC2 `t3.small`, EBS mã hóa, ECR, S3, IAM OIDC. |
 | **CI/CD Pipeline (GitHub Actions)** | CI | **[ĐÃ CÓ]** | Workflow `ci.yml` (test, e2e, scan Trivy) và `cd.yml` (OIDC, ECR push, SSM deploy). |
 | **Quản lý Secrets (SSM Parameter Store)** | Production | **[ĐÃ CÓ]** | Lưu trữ `SecureString` cho database credentials và JWT signing secret. |
@@ -188,12 +188,11 @@ Dưới đây là ma trận trạng thái các thành phần hạ tầng và d�
 ## 5. Tài liệu Liên quan
 
 - [Mục lục Tài liệu](../README.md)
-- [Trạng thái Hệ thống](../STATE.md)
 - [Tổng quan Sản phẩm](../overview/product-overview.md)
 - [Yêu cầu Hệ thống](../overview/requirements.md)
 - [Thiết kế Cơ sở Dữ liệu](database.md)
 - [Quyết định Kiến trúc (ADR)](decisions.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)
-- [Lộ trình Phát triển](../project/roadmap.md)
+- [Các mốc đã hoàn thành](../project/roadmap.md)
 - [Hướng dẫn Triển khai Production](../../deploy/README.md)
 - [Hạ tầng AWS bằng Terraform](../../infra/terraform/README.md)

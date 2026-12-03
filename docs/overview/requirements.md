@@ -6,9 +6,7 @@ TaskFlow là ứng dụng web quản lý dự án và công việc theo nhóm, �
 đồ án thực hành chu trình phát triển và vận hành phần mềm trên AWS.
 
 Tài liệu phân biệt rõ chức năng đã có trong MVP với yêu cầu đang nằm trong
-lộ trình. Dashboard và xuất CSV đã được triển khai trong mã nguồn. Frontend
-đang phục vụ môi trường local; việc triển khai production và xác minh tích hợp
-object storage thực tế chưa hoàn tất.
+lộ trình. Dashboard, CSV và thông báo trong ứng dụng đã có. Frontend và API đã được phát hành qua HTTPS trên AWS. Việc kiểm tra upload/download S3 từ trình duyệt trên production vẫn cần kết quả xác minh riêng.
 
 ## 2. Chức năng của MVP
 
@@ -22,6 +20,7 @@ object storage thực tế chưa hoàn tất.
 - Mỗi phiên đăng nhập có thời hạn tuyệt đối **30 ngày** kể từ khi tạo; refresh
   không kéo dài thời hạn này. Logout hoặc phát hiện refresh token bị dùng lại
   sẽ thu hồi phiên.
+- Người dùng có thể sửa tên hiển thị và đổi mật khẩu khi đang đăng nhập.
 - Email verification chưa bắt buộc trong MVP.
 
 ### 2.2. Dự án và thành viên
@@ -72,7 +71,8 @@ object storage thực tế chưa hoàn tất.
 | Tạo bình luận | Có | Có | Không |
 | Sửa/xóa bình luận của mình | Có | Có | Không |
 | Quản lý bình luận của thành viên khác | Có | Không | Không |
-| Upload/download tệp đính kèm | Có | Có | Không |
+| Xem và tải xuống tệp đã xác nhận | Có | Có | Có |
+| Tải lên tệp đính kèm | Có | Có | Không |
 | Xóa tệp của mình | Có | Có | Không |
 | Xóa tệp của thành viên khác | Có | Không | Không |
 | Archive/khôi phục dự án | Có | Không | Không |
@@ -123,19 +123,17 @@ Trong nội dung mô tả, các vai trò được viết là Owner, Member và V
 
 Các yêu cầu sau chưa được triển khai:
 
-- Thông báo trong ứng dụng và gửi email. MailHog chỉ phục vụ môi trường local;
+- Gửi email. MailHog chỉ phục vụ môi trường local;
   email production dự kiến dùng AWS SES.
 - Công việc lặp theo ngày, tuần hoặc tháng.
 - Feature flags có thể cập nhật runtime; feature flag không thay thế cơ chế
   authorization.
 - Xác minh email và quy trình quên/đặt lại mật khẩu.
-- Frontend production, domain/HTTPS công khai, backup/restore đã diễn tập,
-  monitoring/cảnh báo và kiểm thử tải.
+- Sao lưu định kỳ, diễn tập khôi phục, giám sát/cảnh báo và kiểm thử tải.
 
 ## 7. Tài liệu liên quan
 
 - [Chức năng và luồng nghiệp vụ](product-overview.md)
 - [Thiết kế kỹ thuật](../architecture/system-design.md)
 - [Thiết kế cơ sở dữ liệu](../architecture/database.md)
-- [Trạng thái hệ thống](../STATE.md)
 - [Báo cáo tiến độ & lộ trình](../project/progress.md)

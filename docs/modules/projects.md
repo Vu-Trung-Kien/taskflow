@@ -18,7 +18,7 @@ Tài liệu này đặc tả chi tiết module Dự án và Phân quyền (`back
 
 ### 2.1. Endpoints HTTP
 - `POST /projects`: Tạo dự án mới (`CreateProjectDto`: name, description). Người tạo tự động trở thành `OWNER`.
-- `GET /projects`: Lấy danh sách các dự án mà người dùng tham gia (hỗ trợ lọc dự án đang hoạt động hoặc đã lưu trữ).
+- `GET /projects`: Liệt kê các dự án đang hoạt động mà người dùng tham gia. Khi `includeArchived=true`, kết quả gồm thêm các dự án đã lưu trữ.
 - `GET /projects/:projectId`: Xem thông tin chi tiết của một dự án.
 - `PATCH /projects/:projectId`: Cập nhật tên hoặc mô tả dự án (chỉ `OWNER`).
 - `DELETE /projects/:projectId`: Lưu trữ dự án (`archive` - đưa về trạng thái chỉ đọc, chỉ `OWNER`).
@@ -26,12 +26,12 @@ Tài liệu này đặc tả chi tiết module Dự án và Phân quyền (`back
 - `GET /projects/:projectId/metrics`: Lấy báo cáo thống kê tiến độ, task quá hạn, tỷ lệ hoàn thành (mọi vai trò trong dự án đều được xem).
 - `GET /projects/:projectId/members`: Lấy danh sách thành viên dự án và vai trò tương ứng.
 - `POST /projects/:projectId/members`: Mời thành viên mới theo email (`AddProjectMemberDto`: email, role; chỉ `OWNER`).
-- `PATCH /projects/:projectId/members/:userId`: Thay đổi vai trò thành viên (`UpdateProjectMemberDto`: role; chỉ `OWNER`).
-- `DELETE /projects/:projectId/members/:userId`: Xóa thành viên khỏi dự án (chỉ `OWNER`).
-- `POST /projects/:projectId/transfer-owner`: Chuyển quyền sở hữu dự án cho thành viên khác (`TransferProjectOwnerDto`: targetUserId; chỉ `OWNER`).
+- `PATCH /projects/:projectId/members/:memberId`: Thay đổi vai trò thành viên (`UpdateProjectMemberDto`: role; chỉ `OWNER`).
+- `DELETE /projects/:projectId/members/:memberId`: Xóa thành viên khỏi dự án (chỉ `OWNER`).
+- `PATCH /projects/:projectId/owner`: Chuyển quyền sở hữu dự án cho thành viên khác (`TransferProjectOwnerDto`: userId; chỉ `OWNER`).
 
 ### 2.2. Dịch vụ Xuất bản (Exported Providers)
-- `ProjectAccessService`: Cung cấp `requireMembership(projectId, userId)` (trả về thông tin vai trò hoặc ném lỗi 403) và `requireRole(projectId, userId, allowedRoles)` (kiểm tra quyền ghi).
+- `ProjectAccessService`: Cung cấp `requireMembership(projectId, userId)` (trả về thông tin vai trò hoặc ném lỗi 404) và `requireEditor(projectId, userId)` (kiểm tra quyền ghi).
 - `ProjectService`: Cung cấp các thao tác nghiệp vụ trên dự án và thành viên.
 
 ---
@@ -66,7 +66,7 @@ Tài liệu này đặc tả chi tiết module Dự án và Phân quyền (`back
    - Trong mỗi dự án, luôn có duy nhất một thành viên giữ vai trò `OWNER`.
    - Chủ sở hữu **không thể tự xóa mình** khỏi dự án (`DELETE /projects/:id/members/:ownerId` sẽ bị chặn với lỗi `Chủ sở hữu không thể rời khỏi dự án`). Owner buộc phải chuyển giao quyền sở hữu cho người khác trước.
 3. **Chuyển quyền sở hữu là Giao dịch Hoán đổi Nguyên tử**:
-   - API `POST /projects/:id/transfer-owner` thực thi trong `prisma.$transaction`: thăng cấp thành viên đích lên `OWNER` và đồng thời giáng cấp Owner hiện tại xuống `MEMBER`. Điều này đảm bảo không bao giờ xảy ra trạng thái dự án có 2 Owner hoặc không có Owner nào.
+   - API `PATCH /projects/:id/owner` thực thi trong `prisma.$transaction`: thăng cấp thành viên đích lên `OWNER` và đồng thời giáng cấp Owner hiện tại xuống `MEMBER`. Điều này đảm bảo không bao giờ xảy ra trạng thái dự án có 2 Owner hoặc không có Owner nào.
 4. **IDOR Protection là bắt buộc**:
    - Việc người dùng biết UUID của một dự án không mang lại quyền hạn gì. `ProjectAccessService` luôn tra cứu bảng `project_members` theo cặp khóa chính `(projectId, userId)` để xác thực quyền trước khi thực thi bất kỳ logic nào.
 

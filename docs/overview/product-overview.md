@@ -63,10 +63,10 @@ Quyền hạn của người dùng trong hệ thống gắn liền với từng 
   - `TASK_ASSIGNED`: Gửi thông báo khi người dùng được phân công vào công việc mới hoặc được đổi sang làm người thực hiện.
   - `TASK_STATUS_CHANGED`: Gửi thông báo tới người tạo task và người thực hiện khi trạng thái task thay đổi.
   - `TASK_COMMENT_CREATED`: Gửi thông báo tới người tạo task và người thực hiện khi có bình luận mới được thêm vào.
-- **Trải nghiệm trên giao diện**: Biểu tượng chuông trên thanh điều hướng với huy hiệu đếm số lượng chưa đọc, danh sách dropdown hiển thị thời gian, người gửi và hỗ trợ thao tác "Đánh dấu đã đọc" từng tin hoặc "Đánh dấu tất cả là đã đọc" (`frontend/src/App.tsx`).
+- **Trải nghiệm trên giao diện**: Biểu tượng chuông trên thanh điều hướng với huy hiệu đếm số lượng chưa đọc, danh sách dropdown hiển thị thời gian, người gửi và hỗ trợ thao tác "Đánh dấu đã đọc" từng tin hoặc "Đánh dấu tất cả là đã đọc" (`frontend/src/components/notifications/NotificationBell.tsx`).
 
 ### 3.6. Báo cáo & Thống kê (Metrics & CSV Export)
-- **Dashboard Thống kê thời gian thực**: Cung cấp các thẻ chỉ số tổng quan, tỷ lệ phần trăm hoàn thành, biểu đồ phân bố trạng thái/mức ưu tiên, số lượng task quá hạn/sắp đến hạn và bảng phân bổ khối lượng công việc theo từng thành viên (`backend/src/projects/project.controller.ts`).
+- **Dashboard thống kê**: Cung cấp các thẻ chỉ số tổng quan, tỷ lệ phần trăm hoàn thành, biểu đồ phân bố trạng thái/mức ưu tiên, số lượng task quá hạn/sắp đến hạn và bảng phân bổ khối lượng công việc theo từng thành viên (`backend/src/projects/project.controller.ts`).
 - **Xuất Báo cáo CSV**: Cho phép trích xuất toàn bộ danh sách công việc của dự án thành file `.csv` chuẩn RFC 4180 kèm UTF-8 BOM (`\uFEFF`) để hiển thị chuẩn xác tiếng Việt trên Microsoft Excel và các ứng dụng bảng tính.
 
 ---
@@ -92,7 +92,7 @@ Quyền hạn của người dùng trong hệ thống gắn liền với từng 
 2. Trình duyệt gửi thông tin metadata (tên tệp, mime type, kích thước) qua API `POST /projects/:projectId/tasks/:taskId/attachments`.
 3. Backend kiểm tra kích thước (≤ 10 MiB) và định dạng tệp thuộc allowlist; sau đó sinh presigned PUT URL có thời hạn 5 phút từ S3 API.
 4. Trình duyệt tải trực tiếp nội dung tệp lên S3 thông qua presigned URL.
-5. Sau khi tải xong, trình duyệt gọi API `POST /projects/:projectId/tasks/:taskId/attachments/confirm`. Backend thực hiện lệnh `HeadObject` tới S3 để kiểm chứng tệp tồn tại thực tế, sau đó lưu bản ghi `Attachment` hoàn chỉnh vào database.
+5. Sau khi tải xong, trình duyệt gọi API `POST /projects/:projectId/tasks/:taskId/attachments/:attachmentId/complete`. Backend thực hiện lệnh `HeadObject` tới S3 để kiểm chứng tệp tồn tại thực tế, sau đó đánh dấu bản ghi metadata đã tạo ở bước khởi tạo bằng `uploadedAt`.
 
 ---
 
@@ -105,27 +105,26 @@ Quyền hạn của người dùng trong hệ thống gắn liền với từng 
 | CRUD Task/Sub-task 1 cấp, Soft-delete/Restore | **[ĐÃ CÓ]** | Hoàn tất ở Backend, Frontend và EC2 Production. |
 | Bình luận công việc & Upload tệp qua S3 Presigned URL | **[ĐÃ CÓ]** | Hoàn tất mã nguồn Backend & Frontend; local chạy SeaweedFS. |
 | Hệ thống Thông báo In-app (API & Giao diện chuông) | **[ĐÃ CÓ]** | Hoàn tất mã nguồn Backend & Frontend; kích hoạt theo 3 sự kiện. |
-| Dashboard Thống kê thời gian thực & Xuất báo cáo CSV | **[ĐÃ CÓ]** | Hoàn tất mã nguồn Backend & Frontend. |
+| Dashboard thống kê & Xuất báo cáo CSV | **[ĐÃ CÓ]** | Hoàn tất mã nguồn Backend & Frontend. |
 | Tích hợp lưu trữ thực tế trên AWS S3 Production | **[CHƯA KIỂM CHỨNG]** | Bucket AWS S3 đã tạo bằng Terraform; cần kiểm thử end-to-end qua app với domain/CORS sau release đầu tiên. |
-| Triển khai Frontend Production bằng Caddy trên EC2 | **[CHƯA LÀM]** | Phương án đã duyệt (ADR-001); chưa cấu hình Dockerfile/Caddyfile. |
-| Tự động hóa Domain & Chứng chỉ HTTPS công khai | **[CHƯA LÀM]** | Chưa cấu hình domain trỏ về EC2 và Let's Encrypt qua Caddy. |
+| Triển khai Frontend Production bằng Caddy trên EC2 | **[ĐÃ TRIỂN KHAI]** | Caddy phục vụ bản build React trên EC2. |
+| Tự động hóa Domain & Chứng chỉ HTTPS công khai | **[ĐÃ TRIỂN KHAI]** | DuckDNS trỏ về EC2 và Caddy cấp chứng chỉ qua ACME. |
 | Dịch vụ Gửi Thư Điện tử (MailHog / AWS SES) | **[CHƯA LÀM]** | Container MailHog có trong `compose.yaml`; Backend chưa có `MailModule`. |
 | Công việc lặp định kỳ (Recurring Tasks) | **[CHƯA LÀM]** | Chưa có schema và scheduler cho task lặp. |
 | Quản lý Cờ tính năng (Feature Flags) | **[CHƯA LÀM]** | Chưa có module feature flag tại runtime. |
 | Tự động sao lưu PostgreSQL lên S3 & Kịch bản diễn tập DR | **[CHƯA LÀM]** | Bucket backup đã tạo; chưa có cron job `pg_dump` và diễn tập khôi phục. |
 | Giám sát hệ thống (Prometheus / CloudWatch Alarms) | **[CHƯA LÀM]** | Chưa có endpoint `/metrics` và cảnh báo tự động. |
-| Giới hạn tần suất gọi API (Rate Limiting) | **[CHƯA LÀM]** | Chưa cài đặt `@nestjs/throttler`. |
+| Giới hạn tần suất gọi API (Rate Limiting) | **[ĐÃ CÓ]** | `@nestjs/throttler` giới hạn tần suất ở các route đăng ký, đăng nhập và đổi mật khẩu. |
 
 ---
 
 ## 6. Tài liệu Liên quan
 
 - [Mục lục Tài liệu](../README.md)
-- [Trạng thái Hệ thống](../STATE.md)
 - [Yêu cầu Hệ thống](requirements.md)
 - [Thiết kế Kiến trúc Kỹ thuật](../architecture/system-design.md)
 - [Thiết kế Cơ sở Dữ liệu](../architecture/database.md)
 - [Quyết định Kiến trúc (ADR)](../architecture/decisions.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)
-- [Lộ trình Phát triển](../project/roadmap.md)
+- [Các mốc đã hoàn thành](../project/roadmap.md)
 - [Báo cáo Tiến độ Phát triển](../project/progress.md)

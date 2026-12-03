@@ -32,7 +32,8 @@ khi tạo. Refresh không kéo dài thời hạn session.
 
 ```bash
 npm ci
-npm run db:generate
+npm run db:generate -- --config prisma7.config.ts
+npm run db:migrate:deploy -- --config prisma7.config.ts
 npm run start:dev
 ```
 
@@ -46,14 +47,14 @@ npm run test:e2e -- --runInBand
 npm run build
 ```
 
-E2E test cần PostgreSQL local và `DATABASE_URL` trỏ đến database kiểm thử.
+E2E test cần PostgreSQL local và `DATABASE_URL` trỏ đến database kiểm thử riêng đã áp dụng migration.
 
 ## Migration
 
 Tạo/cập nhật migration trong môi trường phát triển bằng:
 
 ```bash
-npm run db:migrate:dev
+npm run db:migrate:dev -- --config prisma7.config.ts
 ```
 
 Quy trình deploy production áp dụng migration bằng `prisma migrate deploy`.

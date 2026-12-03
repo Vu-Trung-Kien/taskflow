@@ -78,7 +78,7 @@ sequenceDiagram
 ### 1.4. Nhánh lỗi (Error Branches)
 - `401 Unauthorized`: Mật khẩu sai, tài khoản không tồn tại, refresh token bị thiếu, token đã hết hạn 30 ngày hoặc token đã bị thu hồi (Replay attack).
 - `409 Conflict`: Khi đăng ký tài khoản mới với email đã tồn tại trong database (`P2002` Prisma unique constraint).
-- `400 Bad Request`: Dữ liệu đầu vào không thỏa mãn validation (email sai định dạng, mật khẩu ngắn dưới 8 ký tự).
+- `400 Bad Request`: Dữ liệu đầu vào không thỏa mãn validation (email sai định dạng, mật khẩu đăng ký ngắn dưới 12 ký tự).
 
 ### 1.5. Tác dụng phụ (Side Effects)
 - Ghi bản ghi vào bảng `auth_sessions` và `refresh_tokens`.
@@ -97,13 +97,13 @@ Luồng xử lý việc tạo mới, gán người thực hiện, cập nhật t
 
 ### 2.2. Các bước thực thi theo hàm/file thật
 1. **Tạo Task (`TaskService.create` trong `backend/src/tasks/task.service.ts`)**:
-   - Kiểm tra quyền: Gọi `ProjectAccessService.requireRole(projectId, userId, [OWNER, MEMBER])`. Viewer bị từ chối với lỗi 403.
+   - Kiểm tra quyền: Gọi `ProjectAccessService.requireEditor(projectId, userId)`. Viewer bị từ chối với lỗi 403.
    - Ràng buộc phân cấp: Nếu có `parentTaskId`, truy vấn `prisma.task.findFirst` kiểm tra task cha tồn tại trong cùng dự án, chưa bị xóa mềm (`deletedAt = null`) và không phải là một sub-task (`parentTask.parentTaskId === null`).
    - Kiểm tra người được giao: Nếu có `assigneeId`, kiểm tra người đó đã tham gia dự án qua `prisma.projectMember.findUnique`.
    - Tạo task: Lưu bản ghi vào bảng `tasks` qua `prisma.task.create`.
    - Kích hoạt thông báo: Nếu `assigneeId` khác người tạo (`assigneeId !== userId`), gọi `NotificationService.createNotification` với loại `TASK_ASSIGNED`. Bản ghi `notifications` được tạo trong database.
 2. **Cập nhật Task (`TaskService.update` trong `backend/src/tasks/task.service.ts`)**:
-   - Kiểm tra quyền ghi của người gọi qua `ProjectAccessService.requireRole`.
+   - Kiểm tra quyền ghi của người gọi qua `ProjectAccessService.requireEditor`.
    - Kiểm tra tính bất biến: Không cho phép đổi task cha (`parentTaskId`).
    - Thực thi cập nhật: `prisma.task.updateMany({ where: { id: taskId, projectId, deletedAt: null }, data: ... })`.
    - Kích hoạt thông báo:
@@ -124,7 +124,7 @@ sequenceDiagram
 
     Member->>TaskCtrl: PATCH /projects/:id/tasks/:taskId { status: "DONE" }
     TaskCtrl->>TaskSvc: update(projectId, taskId, userId, dto)
-    TaskSvc->>AccessSvc: requireRole(projectId, userId, [OWNER, MEMBER])
+    TaskSvc->>AccessSvc: requireEditor(projectId, userId)
     AccessSvc->>DB: projectMember.findUnique({ projectId, userId })
     AccessSvc-->>TaskSvc: Membership verified
     
@@ -141,8 +141,8 @@ sequenceDiagram
 
 ### 2.4. Nhánh lỗi (Error Branches)
 - `401 Unauthorized`: Thiếu hoặc access token JWT không hợp lệ.
-- `403 Forbidden`: Người dùng là `VIEWER` hoặc không thuộc dự án.
-- `404 Not Found`: Task không tồn tại hoặc đã bị xóa mềm trong dự án.
+- `403 Forbidden`: Người xem cố ghi hoặc dự án đã lưu trữ.
+- `404 Not Found`: Người gọi không thuộc dự án, hoặc task không tồn tại hay đã bị xóa mềm.
 - `400 Bad Request`: Task cha không hợp lệ (thuộc dự án khác hoặc là sub-task cấp 2), hoặc người được giao không phải thành viên dự án.
 
 ### 2.5. Tác dụng phụ (Side Effects)
@@ -151,84 +151,39 @@ sequenceDiagram
 
 ---
 
-## 3. Luồng Tải lên Tệp đính kèm an toàn qua S3 Presigned URL (Secure S3 Upload)
+## 3. Tải lên tệp đính kèm qua URL ký trước
 
-Quy trình 3 bước đảm bảo tệp nhị phân được truyền trực tiếp giữa trình duyệt và S3 mà không đi qua server API, giúp giảm tải băng thông và bộ nhớ cho máy chủ backend, đồng thời kiểm duyệt chặt chẽ định dạng, dung lượng và sự tồn tại thực tế của tệp.
-
-### 3.1. Điểm vào (Entry Points)
-- **Bước 1 (Cấp Presigned URL)**: `POST /projects/:projectId/tasks/:taskId/attachments` $\rightarrow$ `CollaborationController.createAttachment` (`backend/src/collaboration/collaboration.controller.ts`)
-- **Bước 2 (Upload trực tiếp)**: HTTP `PUT <presigned-url>` trực tiếp từ trình duyệt tới S3 Storage (`frontend/src/api.ts`).
-- **Bước 3 (Xác nhận và kích hoạt)**: `POST /projects/:projectId/tasks/:taskId/attachments/confirm` $\rightarrow$ `CollaborationController.confirmAttachment` (`backend/src/collaboration/collaboration.controller.ts`)
-
-### 3.2. Các bước thực thi theo hàm/file thật
-1. **Khởi tạo và xin Presigned URL (`CollaborationService.createAttachment` trong `backend/src/collaboration/collaboration.service.ts`)**:
-   - Kiểm tra quyền: `ProjectAccessService.requireRole(projectId, userId, [OWNER, MEMBER])`.
-   - *Khẳng định bảo mật giới hạn dung lượng 10 MiB*: Kiểm tra `sizeBytes <= 10 * 1024 * 1024` (tối đa 10 MiB, khai báo tường minh trong `backend/src/collaboration/collaboration.service.ts`).
-   - Kiểm tra MIME allowlist: So sánh `contentType` với danh sách cấu hình qua `ConfigService` (`S3_ALLOWED_CONTENT_TYPES`).
-   - Sinh object key duy nhất: `projects/${projectId}/tasks/${taskId}/${randomUUID()}-${safeFileName}`.
-   - *Khẳng định bảo mật thời hạn Presigned URL (5 phút)*: Gọi `S3StorageService.createPresignedUploadUrl` (khai báo tường minh `{ expiresIn: 300 }` tức 300 giây / 5 phút trong `backend/src/collaboration/s3-storage.service.ts`). Tương tự, URL tải xuống trong `createPresignedDownloadUrl` cũng áp dụng `{ expiresIn: 300 }` trong `backend/src/collaboration/s3-storage.service.ts`.
-   - Trả về `uploadUrl` và `objectKey` cho client.
-2. **Tải dữ liệu lên S3 từ trình duyệt**:
-   - Client thực hiện `fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })` truyền trực tiếp dữ liệu nhị phân lên kho lưu trữ (SeaweedFS ở local hoặc Amazon S3 ở production).
-3. **Xác thực và lưu bản ghi (`CollaborationService.confirmAttachment` trong `backend/src/collaboration/collaboration.service.ts`)**:
-   - Client gửi request confirm kèm `objectKey`, `fileName`, `contentType`, `sizeBytes`.
-   - Backend gọi `S3StorageService.headObject(objectKey)`: Gửi lệnh `HeadObjectCommand` tới S3 để truy vấn metadata tệp trên storage.
-   - Nếu S3 báo tệp không tồn tại hoặc `ContentLength === 0`, từ chối kích hoạt.
-   - Nếu xác minh hợp lệ: Tạo bản ghi vào bảng `attachments` qua `prisma.attachment.create` với `uploadedAt = now()`.
-
-### 3.3. Sơ đồ tuần tự (Sequence Diagram)
+1. `POST /projects/:projectId/tasks/:taskId/attachments` nhận `{ fileName, contentType, sizeBytes }`. Backend yêu cầu quyền ghi trên dự án đang hoạt động, kiểm tra MIME allowlist và giới hạn 10 MiB, tạo metadata chờ tải và trả `{ attachment, uploadUrl, expiresInSeconds }`.
+2. Trình duyệt gửi `PUT` trực tiếp tới `uploadUrl` với nội dung tệp và header `Content-Type` đã khai báo. URL có hiệu lực 5 phút.
+3. Trình duyệt gọi `POST /projects/:projectId/tasks/:taskId/attachments/:attachmentId/complete` với ID nhận từ bước 1. Backend tìm metadata đang chờ của chính người tải, gọi `HeadObject` và so sánh kích thước, MIME với metadata. Khi khớp, backend cập nhật `uploadedAt` để tệp xuất hiện trong danh sách và có thể tải xuống.
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor Browser as Trình duyệt (React)
-    participant CollabCtrl as CollaborationController
-    participant CollabSvc as CollaborationService
-    participant S3Svc as S3StorageService
-    participant Storage as Amazon S3 / SeaweedFS
-    participant DB as PostgreSQL (Prisma)
+    actor Browser as Trình duyệt
+    participant API as NestJS
+    participant DB as PostgreSQL
+    participant S3 as S3 / SeaweedFS
 
-    %% Bước 1
-    Note over Browser, Storage: Bước 1: Xin cấp Presigned Upload URL
-    Browser->>CollabCtrl: POST .../attachments { fileName, contentType, sizeBytes }
-    CollabCtrl->>CollabSvc: createAttachment(...)
-    CollabSvc->>CollabSvc: Kiểm tra quyền ghi, MIME allowlist, size <= 10MB
-    CollabSvc->>S3Svc: createPresignedUploadUrl(key, contentType)
-    S3Svc->>Storage: Cấp signed PUT URL (TTL 5m)
-    S3Svc-->>CollabSvc: uploadUrl
-    CollabSvc-->>Browser: { uploadUrl, objectKey }
-
-    %% Bước 2
-    Note over Browser, Storage: Bước 2: Tải tệp trực tiếp lên S3
-    Browser->>Storage: PUT <uploadUrl> (Binary bytes, Content-Type)
-    Storage-->>Browser: 200 OK (Object đã lưu trữ)
-
-    %% Bước 3
-    Note over Browser, Storage: Bước 3: Xác nhận & Kiểm chứng HeadObject
-    Browser->>CollabCtrl: POST .../attachments/confirm { objectKey, ... }
-    CollabCtrl->>CollabSvc: confirmAttachment(...)
-    CollabSvc->>S3Svc: headObject(objectKey)
-    S3Svc->>Storage: HeadObjectCommand(objectKey)
-    alt Tệp tồn tại & kích thước > 0
-        Storage-->>S3Svc: Object Metadata (ContentLength, ETag)
-        CollabSvc->>DB: attachment.create({ objectKey, uploadedAt: now(), ... })
-        CollabSvc-->>CollabCtrl: Bản ghi Attachment
-        CollabCtrl-->>Browser: 201 Created + Attachment Metadata
-    else Tệp không tồn tại trên S3
-        Storage-->>S3Svc: 404 Not Found
-        CollabSvc-->>CollabCtrl: throw BadRequestException
-        CollabCtrl-->>Browser: 400 Bad Request ("Tệp chưa được tải lên")
+    Browser->>API: POST attachments với metadata
+    API->>DB: Tạo metadata chờ tải
+    API-->>Browser: attachment.id và URL PUT ký trước
+    Browser->>S3: PUT tệp
+    S3-->>Browser: Xác nhận tải lên
+    Browser->>API: POST attachments/:attachmentId/complete
+    API->>DB: Đọc metadata chờ của người tải
+    API->>S3: HeadObject
+    S3-->>API: Kích thước và Content-Type
+    alt Metadata khớp
+        API->>DB: Cập nhật uploadedAt
+        API-->>Browser: 201 và metadata đã xác nhận
+    else Metadata không khớp
+        API->>S3: Xóa object
+        API->>DB: Xóa metadata chờ
+        API-->>Browser: 400 Bad Request
     end
 ```
 
-### 3.4. Nhánh lỗi (Error Branches)
-- `400 Bad Request`: Dung lượng tệp > 10 MiB, MIME type không thuộc danh sách cho phép, hoặc lệnh `HeadObject` tới S3 thất bại (người dùng chưa upload tệp hoặc upload bị hủy giữa chừng).
-- `403 Forbidden`: Người dùng là `VIEWER` hoặc không thuộc dự án.
-- Lỗi mạng S3: Lỗi kết nối hoặc CORS cấu hình sai trên S3 bucket khiến trình duyệt không thể hoàn thành lệnh `PUT`.
-
-### 3.5. Tác dụng phụ (Side Effects)
-- Lưu trữ bytes nhị phân trong bucket S3 riêng tư.
-- Tạo một bản ghi mới trong bảng `attachments` của database.
+Tệp chưa có trên S3 trả `409 Conflict` nếu S3 báo `404`. Metadata chờ không tồn tại hoặc thuộc người tải khác trả `404 Not Found`. Người xem chỉ có quyền đọc. [Module cộng tác](../modules/collaboration.md) · [Tham chiếu API](../api/reference.md)
 
 ---
 
@@ -316,12 +271,11 @@ sequenceDiagram
 ## 5. Tài liệu Liên quan
 
 - [Mục lục Tài liệu](../README.md)
-- [Trạng thái Hệ thống](../STATE.md)
 - [Tổng quan Sản phẩm](../overview/product-overview.md)
 - [Thiết kế Kiến trúc Hệ thống](system-design.md)
 - [Thiết kế Cơ sở Dữ liệu](database.md)
 - [Quyết định Kiến trúc (ADR)](decisions.md)
 - [Vấn đề Tồn đọng & Điểm lệch Kỹ thuật](../project/known-issues.md)
-- [Lộ trình Phát triển](../project/roadmap.md)
+- [Các mốc đã hoàn thành](../project/roadmap.md)
 - [Hướng dẫn Triển khai Production](../../deploy/README.md)
 - [Hạ tầng AWS bằng Terraform](../../infra/terraform/README.md)

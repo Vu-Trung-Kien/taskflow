@@ -22,14 +22,14 @@ Tài liệu này đặc tả chi tiết module Cộng tác (`backend/src/collabo
 ### 2.1. Endpoints Bình luận (Task Comments)
 - `GET /projects/:projectId/tasks/:taskId/comments`: Lấy danh sách bình luận (mọi thành viên, kể cả `VIEWER`).
 - `POST /projects/:projectId/tasks/:taskId/comments`: Thêm bình luận mới (`CreateCommentDto`: body; chỉ `OWNER` và `MEMBER`).
-- `PATCH /projects/:projectId/tasks/:taskId/comments/:commentId`: Chỉnh sửa bình luận (chỉ tác giả của bình luận).
+- `PATCH /projects/:projectId/tasks/:taskId/comments/:commentId`: Chỉnh sửa bình luận (tác giả hoặc `OWNER` của dự án có quyền ghi).
 - `DELETE /projects/:projectId/tasks/:taskId/comments/:commentId`: Xóa bình luận (tác giả của bình luận hoặc `OWNER` của dự án).
 
 ### 2.2. Endpoints Tệp đính kèm (Task Attachments)
 - `GET /projects/:projectId/tasks/:taskId/attachments`: Lấy danh sách tệp đính kèm hợp lệ của task.
 - `POST /projects/:projectId/tasks/:taskId/attachments`: Xin cấp Presigned Upload URL (`CreateAttachmentDto`: fileName, contentType, sizeBytes; chỉ `OWNER` và `MEMBER`).
-- `POST /projects/:projectId/tasks/:taskId/attachments/confirm`: Xác nhận tải lên thành công qua lệnh S3 `HeadObject` (chỉ `OWNER` và `MEMBER`).
-- `GET /projects/:projectId/tasks/:taskId/attachments/:attachmentId/download`: Lấy Presigned Download URL (thời hạn 5 phút).
+- `POST /projects/:projectId/tasks/:taskId/attachments/:attachmentId/complete`: Xác nhận tải lên qua `HeadObject` (chỉ người đã khởi tạo tệp và còn quyền ghi).
+- `GET /projects/:projectId/tasks/:taskId/attachments/:attachmentId/download`: Lấy URL tải xuống có hiệu lực 5 phút. Mọi thành viên có thể tải tệp đã xác nhận.
 - `DELETE /projects/:projectId/tasks/:taskId/attachments/:attachmentId`: Xóa tệp đính kèm (người tải lên hoặc `OWNER`).
 
 ---
@@ -63,11 +63,11 @@ Tài liệu này đặc tả chi tiết module Cộng tác (`backend/src/collabo
 1. **Ma trận Phân quyền Bình luận**:
    - `VIEWER` có quyền đọc bình luận nhưng không có quyền tạo.
    - Thành viên `MEMBER` chỉ có quyền chỉnh sửa hoặc xóa bình luận do chính mình viết ra (`authorId === userId`).
-   - Riêng `OWNER` của dự án có đặc quyền xóa bất kỳ bình luận nào của các thành viên khác để phục vụ kiểm duyệt nội dung.
+   - Riêng `OWNER` của dự án có quyền sửa và xóa bình luận của các thành viên khác để phục vụ kiểm duyệt nội dung.
 2. **Quy trình Upload là 3 Bước Tách Biệt**:
-   - Bước gọi `POST /attachments` **chưa hề tạo bản ghi đính kèm** trong cơ sở dữ liệu. Nó chỉ sinh ra một signed PUT URL tạm thời và trả về cho trình duyệt.
-   - Bản ghi `attachments` chỉ được ghi nhận chính thức khi trình duyệt hoàn thành tải lên S3 và gọi tiếp `POST /attachments/confirm`.
-   - Nếu người dùng hủy tải lên hoặc mất mạng giữa chừng, không có bản ghi rác nào bị kích hoạt trong database.
+   - `POST /attachments` tạo metadata với `uploadedAt = null` và trả ID bản ghi cùng URL PUT ký trước.
+   - Sau khi tải tệp lên S3, client gọi `POST /attachments/:attachmentId/complete`. Backend so sánh dung lượng và MIME rồi cập nhật `uploadedAt`.
+   - Tệp đang chờ không hiện trong danh sách và không thể tải xuống. Nếu PUT thất bại, frontend thử gọi API xóa metadata và object.
 3. **Thời hạn 300 giây (5 phút) của Presigned URL**:
    - Cả URL tải lên (`PutObjectCommand`) và URL tải xuống (`GetObjectCommand`) đều được thiết lập cố định `{ expiresIn: 300 }` (300 giây = 5 phút) trong `backend/src/collaboration/s3-storage.service.ts`. Quá thời gian này, link sẽ tự động hết hiệu lực và S3 sẽ trả về mã lỗi HTTP 403.
 4. **Kiểm duyệt Định dạng Tệp theo Allowlist**:
@@ -78,4 +78,4 @@ Tài liệu này đặc tả chi tiết module Cộng tác (`backend/src/collabo
 ## 6. Kiểm thử Liên quan (Tests)
 
 - **Unit Test Backend**: `backend/src/collaboration/s3-storage.service.spec.ts` (kiểm thử việc cấu hình client S3, sinh signed URL và xử lý lỗi bucket).
-- **E2E Test Backend**: `backend/test/collaboration.e2e-spec.ts` (kiểm thử toàn diện luồng thêm/sửa/xóa bình luận, xin presigned URL, xác nhận upload qua mock S3 và phân quyền Owner/Member/Viewer).
+- **E2E Test Backend**: `backend/test/collaboration.e2e-spec.ts` (kiểm thử luồng bình luận, cấp URL tải lên, metadata chờ và phân quyền).

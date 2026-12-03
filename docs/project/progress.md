@@ -58,7 +58,7 @@ Tài liệu này ghi nhận toàn bộ quá trình phát triển dự án **Task
 | Xác thực & Quản lý phiên JWT/Refresh token | Hoàn tất | Local & EC2 Production |
 | CRUD Dự án & Phân quyền RBAC | Hoàn tất | Local & EC2 Production |
 | CRUD Task & Sub-task (1 cấp), Soft-delete | Hoàn tất | Local & EC2 Production |
-| Bình luận và tệp đính kèm (API) | Hoàn tất mã nguồn & E2E API; tích hợp object storage thực tế và phát hành production chưa được xác minh | Local & CI Pipeline |
+| Bình luận và tệp đính kèm (API) | Hoàn tất mã nguồn & E2E API; cần xác minh riêng upload/download S3 qua trình duyệt trên production | Local & CI Pipeline |
 | Dashboard Thống kê (Metrics API & UI) | Hoàn tất | Local & CI Pipeline |
 | Xuất dữ liệu CSV (CSV Export API & Download UI) | Hoàn tất | Local & CI Pipeline |
 | Hệ thống thông báo In-app (API & Bell Dropdown) | Hoàn tất | Local & CI Pipeline |
@@ -66,11 +66,10 @@ Tài liệu này ghi nhận toàn bộ quá trình phát triển dự án **Task
 | Rate Limiting endpoint xác thực (@nestjs/throttler) | Hoàn tất | Local & Unit Tests |
 | Đổi mật khẩu chủ động (POST /auth/change-password) | Hoàn tất | Local & Unit Tests |
 | Quản lý hồ sơ người dùng (PATCH /auth/profile & UI Settings) | Hoàn tất | Local & Unit Tests |
-| Frontend MVP (React 19 + TypeScript + Vite) | Hoàn tất mã nguồn | Local Dev Server |
+| Frontend MVP (React 19 + TypeScript + Vite) | Đã phát hành | EC2 qua Caddy |
 | Hạ tầng AWS Terraform cơ sở (EC2, S3, EBS, ECR, IAM OIDC) | Đã triển khai | AWS Account (`ap-southeast-1`) |
 | Pipeline CI/CD (GitHub Actions OIDC -> ECR -> SSM) | Đã kích hoạt | GitHub Actions |
-| Reverse Proxy Nginx & HTTPS công khai | **Chưa triển khai** | Cần thiết lập |
-| Triển khai Frontend lên Production (S3/CloudFront hoặc Docker) | **Chưa triển khai** | Cần thiết lập |
+| Reverse proxy Caddy & HTTPS công khai | Đã triển khai | EC2 Production |
 | Tự động sao lưu PostgreSQL lên S3 & Diễn tập khôi phục | **Chưa triển khai** | Cần thiết lập |
 | Giám sát hệ thống (Prometheus, Grafana, CloudWatch Alerts) | **Chưa triển khai** | Cần thiết lập |
 | Dịch vụ Email (SES / MailHog) | **Chưa triển khai** | Cần thiết lập |
@@ -79,47 +78,6 @@ Tài liệu này ghi nhận toàn bộ quá trình phát triển dự án **Task
 
 ---
 
-## 3. Danh sách Những gì Cần Hoàn thiện (Roadmap)
+## 3. Mốc hoàn thành và phát hành
 
-Dưới đây là các hạng mục tồn đọng được phân loại theo từng nhóm chuyên môn và mức độ ưu tiên:
-
-### 3.1. Tính năng Nghiệp vụ Cốt lõi
-1. **Hệ thống Thông báo (In-app Notifications) - [ĐÃ HOÀN TẤT]:**
-   - Bảng `notifications` trong Prisma schema và migration.
-   - API quản lý thông báo: `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`.
-   - Tự động kích hoạt thông báo khi: được phân công task, có bình luận mới trong task tham gia, trạng thái task thay đổi.
-   - Biểu tượng chuông thông báo (Notification bell badge & dropdown) ở thanh điều hướng Frontend.
-2. **Dịch vụ Email (SES / MailHog):**
-   - Triển khai email service kết nối SMTP MailHog khi chạy local và AWS SES khi triển khai production.
-   - Gửi email thông báo khi được gán việc quan trọng hoặc nhắc nhở trước hạn hoàn thành.
-3. **Công việc lặp định kỳ (Recurring Tasks):**
-   - Thiết kế quy tắc lặp (Hằng ngày, Hằng tuần, Hằng tháng theo giờ UTC và xử lý ngày cuối tháng).
-   - Thiết lập cron job tự động sinh instance task mới khi tới chu kỳ hoặc khi task trước hoàn tất.
-4. **Feature Flags:**
-   - Quản lý cờ tính năng trong database, cập nhật có hiệu lực ngay tại runtime.
-   - Cung cấp API và guard kiểm tra flag cho backend và frontend.
-5. **Quản lý Tài khoản Cá nhân:**
-   - Đổi mật khẩu chủ động (`POST /auth/change-password`) - [ĐÃ HOÀN TẤT].
-   - Quên mật khẩu và đặt lại mật khẩu an toàn qua email token.
-   - Cập nhật thông tin tài khoản (tên hiển thị, avatar).
-
-### 3.2. Hạ tầng DevOps, Vận hành & Bảo mật
-1. **Reverse Proxy & Chứng chỉ HTTPS Công khai:**
-   - Cấu hình Nginx hoặc AWS Application Load Balancer (ALB) làm reverse proxy lắng nghe cổng 80/443.
-   - Tích hợp chứng chỉ SSL Let's Encrypt / AWS Certificate Manager (ACM) để cung cấp HTTPS an toàn cho người dùng cuối.
-2. **Triển khai Production cho Frontend:**
-   - Đóng gói frontend thành production container hoặc triển khai lên AWS S3 Static Hosting kết hợp CloudFront CDN.
-   - Cấu hình domain và routing tích hợp liền mạch với backend API.
-3. **Tự động sao lưu Database lên S3 & Diễn tập Khôi phục:**
-   - Xây dựng cron job / systemd service chạy `pg_dump` định kỳ hàng ngày, nén và tải lên S3 bucket `backups`.
-   - Thiết lập chính sách vòng đời (lifecycle policy) tự động xóa backup cũ theo biến `backup_retention_days`.
-   - Xây dựng tài liệu và kịch bản diễn tập khôi phục (Disaster Recovery Drill) thực tế.
-4. **Giám sát & Cảnh báo (Monitoring & Alerting):**
-   - Expose endpoint Prometheus metrics `/metrics` từ backend NestJS.
-   - Thiết lập Prometheus & Grafana hoặc cấu hình CloudWatch Agent thu thập CPU, RAM, Disk, HTTP request latency và DB connection pool.
-   - Cấu hình CloudWatch Alarms gửi cảnh báo qua Email/SNS khi hệ thống gặp sự cố hoặc tải cao.
-5. **Rate Limiting & Bảo mật API:**
-   - Cài đặt `@nestjs/throttler` bảo vệ các route nhạy cảm như `/auth/login`, `/auth/register` chống tấn công brute-force - [ĐÃ HOÀN TẤT].
-   - Tích hợp tài liệu API Swagger / OpenAPI (`@nestjs/swagger`) tại `/api-docs`.
-6. **Kiểm thử Tải & Hiệu năng (Load Testing):**
-   - Viết kịch bản kiểm thử tải k6 mô phỏng người dùng đồng thời để đánh giá ngưỡng chịu tải của EC2 và database.
+Xem [các mốc đã hoàn thành](roadmap.md) và [tổng kết production](../operations/production-retrospective.md).

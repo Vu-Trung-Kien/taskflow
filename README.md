@@ -95,4 +95,4 @@ Kiểm tra công khai sau khi phát hành:
 - [Phạm vi và yêu cầu sản phẩm](docs/overview/requirements.md)
 - [Tham chiếu API](docs/api/reference.md)
 - [Kiến trúc bảo mật](docs/architecture/security.md)
-- [Lộ trình](docs/project/roadmap.md)
+- [Các mốc đã hoàn thành](docs/project/roadmap.md)

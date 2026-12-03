@@ -68,33 +68,34 @@ flowchart TD
 
 ## 2. Khởi tạo Trạng thái Terraform Bootstrap (`infra/bootstrap/`)
 
-Để đảm bảo việc phối hợp nhóm an toàn, trạng thái Terraform (Terraform State) không lưu trữ trên máy cá nhân mà được lưu trữ từ xa (Remote State) trên AWS S3 kết hợp khóa trạng thái (State Locking) bằng Amazon DynamoDB.
+Production dùng remote state trên AWS S3 và khóa qua S3 lockfile của Terraform 1.10 trở lên. Bootstrap root dùng state local.
 
 ### 2.1. Cấu hình Thư mục `infra/bootstrap/`
 Thư mục [`infra/bootstrap/`](../../infra/bootstrap/) bao gồm các tệp cấu hình tạo nền móng ban đầu:
 - **`main.tf`**:
-  - `aws_s3_bucket.terraform_state`: Tạo S3 bucket `taskflow-terraform-state-<account-id>-<region>`.
+  - `aws_s3_bucket.terraform_state`: Tạo S3 bucket theo tên cấu hình trong bootstrap.
     - Kích hoạt cơ chế lưu phiên bản (`aws_s3_bucket_versioning`).
     - Kích hoạt mã hóa mặc định AES256 (`aws_s3_bucket_server_side_encryption_configuration`).
     - Chặn toàn bộ truy cập công khai (`aws_s3_bucket_public_access_block`).
     - Chính sách TLS Policy: Từ chối các yêu cầu không mã hóa HTTPS (`aws:SecureTransport = false`).
-  - `aws_dynamodb_table.terraform_locks`: Bảng DynamoDB `taskflow-terraform-locks` với chế độ thanh toán `PAY_PER_REQUEST` (On-Demand), sử dụng khóa chính `LockID` (String) để khóa state khi chạy lệnh `apply`.
 
 ### 2.2. Khởi tạo Backend Configuration (`infra/terraform/backend.hcl`)
-Sau khi chạy apply thành công thư mục `bootstrap`, tạo tệp [`infra/terraform/backend.hcl`](../../infra/terraform/backend.hcl) (mẫu tại `backend.hcl.example`):
+Sau khi xác nhận đã có bucket production, tạo tệp local `infra/terraform/backend.hcl` từ [mẫu cấu hình](../../infra/terraform/backend.hcl.example):
 ```hcl
-bucket         = "taskflow-terraform-state-<account-id>-ap-southeast-1"
-key            = "production/terraform.tfstate"
-region         = "ap-southeast-1"
-dynamodb_table = "taskflow-terraform-locks"
-encrypt        = true
+bucket       = "taskflow-tfstate-123456789012"
+key          = "production/terraform.tfstate"
+region       = "ap-southeast-1"
+encrypt      = true
+use_lockfile = true
 ```
 
 ---
 
-## 3. Danh mục Toàn bộ Tài nguyên Hạ tầng (`infra/terraform/`)
+Thay tên bucket ví dụ bằng bucket production hiện có và giữ đúng key của state. Chỉ dùng bootstrap khi cần tạo bucket mới. [Hướng dẫn Terraform](../../infra/terraform/README.md)
 
-Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) quản lý tổng cộng **26 tài nguyên** AWS:
+## 3. Danh mục Tài nguyên Hạ tầng (`infra/terraform/`)
+
+Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) khai báo các tài nguyên AWS sau:
 
 | Nhóm chức năng | Tên tài nguyên Terraform | Loại tài nguyên AWS | Mô tả & Ràng buộc bảo mật |
 |---|---|---|---|
@@ -106,8 +107,8 @@ Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) qu�
 | **EC2 Policy App** | `aws_iam_role_policy.ec2_runtime` | IAM Role Policy | Cấp quyền ECR pull, S3 attachments/backups, SSM Parameter decrypt |
 | **EC2 Profile** | `aws_iam_instance_profile.ec2` | Instance Profile | Gắn Role `taskflow-ec2` vào máy chủ EC2 |
 | **Network Security** | `aws_security_group.app` | Security Group | Ingress: 80, 443; Egress: All. Không mở cổng 22 (SSH) hay 5432 (DB) |
-| **Container Registry**| `aws_ecr_repository.api` | ECR Repository | Lưu image Docker với `tag_mutability = IMMUTABLE`, scan on push, AES256 |
-| **ECR Lifecycle** | `aws_ecr_lifecycle_policy.api` | ECR Lifecycle Policy| Giữ tối đa 10 image mới nhất phục vụ rollback |
+| **Container Registry**| `aws_ecr_repository.api`, `aws_ecr_repository.frontend` | ECR Repository | Lưu image Docker với `tag_mutability = IMMUTABLE`, scan on push, AES256 |
+| **ECR Lifecycle** | `aws_ecr_lifecycle_policy.api`, `aws_ecr_lifecycle_policy.frontend` | ECR Lifecycle Policy| Giữ tối đa 10 image mới nhất phục vụ rollback |
 | **Object Storage** | `aws_s3_bucket.attachments` | S3 Bucket | Lưu trữ tệp đính kèm người dùng tải lên |
 | **S3 Public Block** | `aws_s3_bucket_public_access_block.attachments` | S3 Block Public Access | Chặn 100% truy cập công khai (4 flags = true) |
 | **S3 Encryption** | `aws_s3_bucket_server_side_encryption_configuration.attachments` | S3 Encryption | Mã hóa AES256 tự động ở mức lưu trữ |
@@ -119,7 +120,7 @@ Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) qu�
 | **S3 Public Block** | `aws_s3_bucket_public_access_block.backups` | S3 Block Public Access | Chặn 100% truy cập công khai (4 flags = true) |
 | **S3 Encryption** | `aws_s3_bucket_server_side_encryption_configuration.backups` | S3 Encryption | Mã hóa AES256 tự động ở mức lưu trữ |
 | **S3 Versioning** | `aws_s3_bucket_versioning.backups` | S3 Versioning | Kích hoạt lưu trữ lịch sử phiên bản backup |
-| **S3 Lifecycle** | `aws_s3_bucket_lifecycle_configuration.backups` | S3 Lifecycle Policy | Hết hạn bản sao lưu sau `var.backup_retention_days` (14 ngày) |
+| **S3 Lifecycle** | `aws_s3_bucket_lifecycle_configuration.backups` | S3 Lifecycle Policy | Hết hạn bản sao lưu sau `var.backup_retention_days` (mặc định 35 ngày) |
 | **S3 TLS Enforce** | `aws_s3_bucket_policy.backups_tls` | S3 Bucket Policy | Deny mọi request nếu không dùng HTTPS (`aws:SecureTransport = false`) |
 | **Configuration** | `aws_ssm_parameter.attachments_bucket` | SSM Parameter | Lưu tên S3 bucket attachments vào `/taskflow/production/attachments-bucket` |
 | **Database Storage**| `aws_ebs_volume.postgres` | EBS Volume (gp3) | Ổ cứng 20 GiB gp3 riêng biệt, mã hóa AES256, bật `prevent_destroy` |
@@ -160,7 +161,7 @@ Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) qu�
 - Dữ liệu cơ sở dữ liệu PostgreSQL được lưu trữ hoàn toàn trên một volume EBS **gp3** độc lập:
   - Dung lượng mặc định: **20 GiB** (tùy biến qua biến `postgres_data_size_gb`).
   - Mã hóa bắt buộc: `encrypted = true`.
-  - Khóa bảo vệ xóa nhầm: Cấu hình `lifecycle { prevent_destroy = true }`. Điều này đảm bảo dù kỹ sư có chạy lệnh `terraform destroy` hoặc thay đổi cấu hình EC2, dữ liệu kinh doanh của database vẫn không bao giờ bị xóa.
+  - Khóa bảo vệ xóa nhầm: Cấu hình `lifecycle { prevent_destroy = true }`. Terraform từ chối plan xóa volume khi quy tắc này còn trong cấu hình. Cần sao lưu riêng để phục hồi dữ liệu khi có sự cố.
   - Khi EC2 instance được thay thế hoặc nâng cấp, instance mới sẽ tự động nhận diện và gắn lại (reattach) đúng ổ đĩa này mà không bị mất dữ liệu.
 
 ### 4.4. Khối Lưu trữ Tệp Đối tượng (S3 Object Storage)
@@ -171,7 +172,7 @@ Mã nguồn trong [`infra/terraform/main.tf`](../../infra/terraform/main.tf) qu�
    - CORS Configuration: Cho phép các trình duyệt gửi trực tiếp tệp lên qua presigned PUT URL (`allowed_methods = ["GET", "PUT", "HEAD"]`, `allowed_origins = var.attachment_cors_origins`).
 2. **Backups Bucket (`taskflow-<account-id>-<region>-backups`)**:
    - Sử dụng chứa các bản dump database hàng ngày.
-   - Lifecycle rule: Tự động xóa các file sao lưu sau khoảng thời gian cấu hình tại `var.backup_retention_days` (mặc định 14 ngày).
+   - Lifecycle rule: Tự động xóa các file sao lưu sau khoảng thời gian cấu hình tại `var.backup_retention_days` (mặc định 35 ngày).
 
 ---
 
@@ -202,8 +203,8 @@ Khi cần điều chỉnh cấu hình hạ tầng:
 | `project_name` | string | `taskflow` | Tiền tố định danh tài nguyên |
 | `instance_type` | string | `t3.small` | Loại máy chủ ảo EC2 |
 | `postgres_data_size_gb` | number | `20` | Dung lượng ổ cứng dữ liệu database (GiB) |
-| `backup_retention_days` | number | `14` | Số ngày lưu giữ bản sao lưu database trên S3 |
-| `attachment_cors_origins`| list(string) | `["http://localhost:5173", "http://127.0.0.1:5173"]` | Danh sách tên miền được phép upload S3 qua CORS |
+| `backup_retention_days` | number | `35` | Số ngày lưu giữ bản sao lưu database trên S3 |
+| `attachment_cors_origins`| list(string) | `["https://taskflowvutrungkien.duckdns.org"]` | Danh sách tên miền được phép upload S3 qua CORS |
 | `github_repository` | string | (bắt buộc) | Định dạng `owner/repo` trên GitHub |
 | `github_branch` | string | `main` | Nhánh được phép thực thi CD deployment |
 | `github_owner_id` | string | (bắt buộc) | ID định danh của GitHub Organization/User |
@@ -234,5 +235,4 @@ Dưới đây là bảng ước tính chi phí hạ tầng trên AWS Region `ap-
 - [Hướng dẫn Khởi tạo Bootstrap](../../infra/bootstrap/README.md)
 - [Kiến trúc An toàn Thông tin](../architecture/security.md)
 - [Quy trình Triển khai Production](deployment.md)
-- [Quyết định Kiến trúc ADR-002: Đơn máy chủ EC2 + Postgres trên EBS](../architecture/decisions.md#adr-002-kiến-trúc-đơn-máy-chủ-ec2-chạy-cả-api-lẫn-postgresql-trên-ebs-mã-hóa)
-- [Trạng thái Hệ thống & Snapshot](../STATE.md)
+- [Quyết định Kiến trúc ADR-002: Đơn máy chủ EC2 + Postgres trên EBS](../architecture/decisions.md)
