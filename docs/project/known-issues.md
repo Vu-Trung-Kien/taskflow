@@ -31,7 +31,7 @@ Tài liệu này ghi nhận các vấn đề tồn đọng, nợ kỹ thuật (t
   - `src/components/ui/`: Các thành phần nguyên tử dùng lại (`Button`, `Avatar`, `Badge`, `Modal`, `ConfirmModal`, `EmptyState`).
   - `src/components/layout/`: `AppLayout`, `Sidebar`, `TopBar`.
   - `src/components/notifications/`: `NotificationBell`.
-  - `src/components/projects/`: `ProjectCard`, `CreateProjectModal`.
+  - `src/components/projects/`: `CreateProjectModal`.
   - `src/components/workspace/`: `ProjectHeader`, `WorkspaceTabs`.
   - `src/components/tasks/`: `TaskRow`, `TaskCreateForm`, `TaskDetailsPanel`.
   - `src/components/dashboard/`: `DashboardPanel`.

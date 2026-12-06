@@ -1,12 +1,12 @@
 import { useEffect, useState, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { projectApi, ApiError } from '../api';
 import type { Project } from '../types';
 import { AppLayout } from '../components/layout/AppLayout';
-import { ProjectCard } from '../components/projects/ProjectCard';
+import { roleConfig } from '../components/ui/Badge';
 import { CreateProjectModal } from '../components/projects/CreateProjectModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import {
-  FolderPlusIcon,
   PlusIcon,
   SearchIcon,
   ArchiveIcon,
@@ -23,7 +23,9 @@ function messageOf(error: unknown): string {
 
 export function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [showArchived, setShowArchived] = useState(false);
+  const [searchParams] = useSearchParams();
+  const showArchived = searchParams.get('view') === 'archived';
+  const title = showArchived ? 'Dự án đã lưu trữ' : 'Dự án của bạn';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,48 +74,18 @@ export function ProjectsPage() {
 
   return (
     <AppLayout
-      includeArchived={showArchived}
-      onToggleArchived={setShowArchived}
-      onOpenCreateProject={() => setCreateModalOpen(true)}
-      breadcrumbs={<span className="tf-breadcrumb-current">Dự án của bạn</span>}
+      projects={projects.filter((project) => !project.archivedAt)}
+      breadcrumbs={<span className="tf-breadcrumb-current">{title}</span>}
     >
       <main className="tf-page-container">
-        {/* Page Header */}
-        <div className="tf-page-header">
-          <div className="tf-page-header-content">
-            <span className="tf-eyebrow">KHÔNG GIAN LÀM VIỆC</span>
-            <h1 className="tf-page-title">
-              {showArchived ? 'Dự án đã lưu trữ' : 'Dự án của bạn'}
-            </h1>
-            <p className="tf-page-subtitle">
-              {showArchived
-                ? 'Các dự án đã hoàn thành hoặc tạm dừng lưu trữ. Bạn có thể khôi phục lại bất kỳ lúc nào.'
-                : 'Tập hợp toàn bộ công việc, tài liệu và tiến độ cộng tác của đội ngũ ở cùng một nơi.'}
-            </p>
-          </div>
-
-          <div className="tf-page-header-actions">
-            <label className="tf-toggle-pill">
-              <input
-                type="checkbox"
-                checked={showArchived}
-                onChange={(e) => setShowArchived(e.target.checked)}
-              />
-              <ArchiveIcon size={15} />
-              <span>Hiện dự án đã lưu trữ</span>
-            </label>
-
-            {!showArchived && (
-              <Button
-                variant="primary"
-                icon={<PlusIcon size={16} />}
-                onClick={() => setCreateModalOpen(true)}
-              >
-                Tạo dự án mới
-              </Button>
-            )}
-          </div>
-        </div>
+        <header className="tf-page-header">
+          <h1 className="tf-page-title">{title}</h1>
+          {!showArchived && (
+            <Button variant="primary" icon={<PlusIcon size={16} />} onClick={() => setCreateModalOpen(true)}>
+              Tạo dự án
+            </Button>
+          )}
+        </header>
 
         {/* Search & Filter Bar */}
         <div className="tf-toolbar-row">
@@ -124,12 +96,14 @@ export function ProjectsPage() {
               className="tf-search-input"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm dự án theo tên hoặc mô tả..."
+              aria-label="Tìm kiếm dự án"
+              placeholder="Tìm kiếm dự án"
             />
             {searchQuery && (
               <button
                 type="button"
                 className="tf-search-clear"
+                aria-label="Xóa tìm kiếm"
                 onClick={() => setSearchQuery('')}
               >
                 ×
@@ -137,9 +111,6 @@ export function ProjectsPage() {
             )}
           </div>
 
-          <div className="tf-count-badge">
-            {filteredProjects.length} dự án
-          </div>
         </div>
 
         {/* Error banner */}
@@ -150,80 +121,65 @@ export function ProjectsPage() {
           </div>
         )}
 
-        {/* Projects Grid */}
         {loading ? (
-          <div className="tf-loading-state">
-            <Loader2Icon size={32} className="animate-spin tf-text-primary" />
-            <p>Đang tải danh sách không gian làm việc...</p>
+          <div className="tf-loading-state" role="status">
+            <Loader2Icon size={24} className="animate-spin tf-text-primary" aria-hidden="true" />
+            <p>Đang tải dự án…</p>
+          </div>
+        ) : filteredProjects.length > 0 ? (
+          <div className="tf-data-table">
+            <table className="tf-table tf-project-table" aria-label={title}>
+              <thead>
+                <tr>
+                  <th scope="col">Tên dự án</th>
+                  <th scope="col">Vai trò</th>
+                  <th scope="col">{showArchived ? 'Ngày lưu trữ' : 'Ngày tạo'}</th>
+                  {showArchived && <th scope="col" className="tf-text-right">Thao tác</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProjects.map((project) => {
+                  const role = project.members[0]?.role ?? 'MEMBER';
+                  return (
+                    <tr key={project.id}>
+                      <th scope="row">
+                        {showArchived
+                          ? project.name
+                          : <Link className="tf-table-link" to={`/projects/${project.id}`}>{project.name}</Link>}
+                        {project.description && <span className="tf-table-description">{project.description}</span>}
+                      </th>
+                      <td>{roleConfig[role].label}</td>
+                      <td className="tf-table-date">
+                        {new Date(project.archivedAt ?? project.createdAt).toLocaleDateString('vi-VN')}
+                      </td>
+                      {showArchived && (
+                        <td className="tf-text-right">
+                          {role === 'OWNER' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => void handleRestore(project.id)}
+                              loading={restoringId === project.id}
+                            >
+                              Khôi phục
+                            </Button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         ) : (
-          <div className="tf-project-grid">
-            {/* Create Project Interactive Card (in primary view) */}
-            {!showArchived && !searchQuery && (
-              <div
-                className="tf-project-create-card"
-                onClick={() => setCreateModalOpen(true)}
-                role="button"
-                tabIndex={0}
-              >
-                <div className="tf-create-card-icon">
-                  <FolderPlusIcon size={28} />
-                </div>
-                <h3>Tạo dự án mới</h3>
-                <p>Khởi tạo không gian làm việc mới để bắt đầu lên kế hoạch và phân công nhiệm vụ.</p>
-                <span className="tf-create-card-link">
-                  <PlusIcon size={16} /> Bắt đầu ngay
-                </span>
-              </div>
-            )}
-
-            {filteredProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onRestore={handleRestore}
-                restoring={restoringId === project.id}
-              />
-            ))}
-
-            {filteredProjects.length === 0 && (
-              <div className="tf-grid-full-width">
-                {searchQuery ? (
-                  <EmptyState
-                    icon={<SearchIcon size={32} />}
-                    title="Không tìm thấy dự án phù hợp"
-                    description={`Không có dự án nào khớp với từ khóa "${searchQuery}". Hãy thử tìm kiếm bằng từ khóa khác.`}
-                    action={
-                      <Button variant="outline" size="sm" onClick={() => setSearchQuery('')}>
-                        Xóa tìm kiếm
-                      </Button>
-                    }
-                  />
-                ) : showArchived ? (
-                  <EmptyState
-                    icon={<ArchiveIcon size={32} />}
-                    title="Kho lưu trữ trống"
-                    description="Hiện tại không có dự án nào bị lưu trữ."
-                  />
-                ) : (
-                  <EmptyState
-                    icon={<FolderIcon size={32} />}
-                    title="Chưa có dự án nào"
-                    description="Tạo dự án đầu tiên để bắt đầu sắp xếp công việc và cộng tác cùng nhóm."
-                    action={
-                      <Button
-                        variant="primary"
-                        icon={<PlusIcon size={16} />}
-                        onClick={() => setCreateModalOpen(true)}
-                      >
-                        Tạo dự án đầu tiên
-                      </Button>
-                    }
-                  />
-                )}
-              </div>
-            )}
-          </div>
+          <EmptyState
+            icon={searchQuery.trim() ? <SearchIcon size={24} /> : showArchived ? <ArchiveIcon size={24} /> : <FolderIcon size={24} />}
+            title={searchQuery.trim() ? 'Không tìm thấy dự án phù hợp' : showArchived ? 'Kho lưu trữ trống' : 'Chưa có dự án nào'}
+            action={searchQuery.trim() ? (
+              <Button variant="outline" size="sm" onClick={() => setSearchQuery('')}>Xóa tìm kiếm</Button>
+            ) : undefined}
+          />
         )}
 
         {/* Create Project Modal */}

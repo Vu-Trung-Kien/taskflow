@@ -1,154 +1,75 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../auth';
-import { Avatar } from '../ui/Avatar';
-import {
-  FolderIcon,
-  ArchiveIcon,
-  PlusIcon,
-  LogOutIcon,
-  SparklesIcon,
-  XIcon,
-} from '../icons';
+import { ArchiveIcon, FolderIcon, XIcon } from '../icons';
+import { Brand } from './Brand';
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenCreateProject?: () => void;
-  includeArchived?: boolean;
-  onToggleArchived?: (val: boolean) => void;
+  projects?: Array<{ id: string; name: string }>;
   activeProjectId?: string;
   projectName?: string;
 }
 
-export function Sidebar({
-  isOpen,
-  onClose,
-  onOpenCreateProject,
-  includeArchived = false,
-  onToggleArchived,
-  activeProjectId,
-  projectName,
-}: SidebarProps) {
-  const { user, signOut } = useAuth();
-  const location = useLocation();
-  const isProjectsPage = location.pathname === '/projects';
+export function Sidebar({ isOpen, onClose, projects, activeProjectId, projectName }: SidebarProps) {
+  const { pathname, search } = useLocation();
+  const isProjectsPage = pathname === '/projects';
+  const isArchive = isProjectsPage && new URLSearchParams(search).get('view') === 'archived';
+  const shortcuts = projects ?? [];
+  const currentProject = activeProjectId && projectName ? { id: activeProjectId, name: projectName } : null;
+  const visibleProjects = currentProject && !shortcuts.some((item) => item.id === currentProject.id)
+    ? [currentProject, ...shortcuts]
+    : shortcuts;
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="tf-sidebar-overlay"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
-
-      <aside className={`tf-sidebar ${isOpen ? 'tf-sidebar-open' : ''}`}>
+      {isOpen && <div className="tf-sidebar-overlay" onClick={onClose} aria-hidden="true" />}
+      <aside id="taskflow-sidebar" className={`tf-sidebar ${isOpen ? 'tf-sidebar-open' : ''}`}>
         <div className="tf-sidebar-header">
-          <Link to="/projects" className="tf-sidebar-brand" onClick={onClose}>
-            <div className="tf-brand-icon">
-              <SparklesIcon size={18} />
-            </div>
-            <div className="tf-brand-info">
-              <span className="tf-brand-title">TaskFlow</span>
-              <span className="tf-brand-badge">PRO</span>
-            </div>
-          </Link>
-          <button
-            type="button"
-            className="tf-sidebar-close-btn"
-            onClick={onClose}
-            aria-label="Đóng thanh điều hướng"
-          >
+          <Brand className="tf-sidebar-brand" onClick={onClose} />
+          <button type="button" className="tf-sidebar-close-btn" onClick={onClose} aria-label="Đóng thanh điều hướng">
             <XIcon size={18} />
           </button>
         </div>
-
         <div className="tf-sidebar-content">
-          <div className="tf-sidebar-section">
-            <span className="tf-sidebar-section-title">KHÔNG GIAN LÀM VIỆC</span>
-            <nav className="tf-sidebar-nav">
-              <Link
-                to="/projects"
-                className={`tf-sidebar-link ${isProjectsPage && !includeArchived ? 'active' : ''}`}
-                onClick={() => {
-                  onToggleArchived?.(false);
-                  onClose();
-                }}
-              >
-                <FolderIcon size={18} />
-                <span>Dự án của tôi</span>
-              </Link>
-
-              {onToggleArchived ? (
-                <button
-                  type="button"
-                  className={`tf-sidebar-link ${includeArchived ? 'active' : ''}`}
-                  onClick={() => {
-                    onToggleArchived(!includeArchived);
-                    onClose();
-                  }}
-                >
-                  <ArchiveIcon size={18} />
-                  <span>Dự án đã lưu trữ</span>
-                </button>
-              ) : (
-                <Link
-                  to="/projects"
-                  className="tf-sidebar-link"
-                  onClick={onClose}
-                >
-                  <ArchiveIcon size={18} />
-                  <span>Kho lưu trữ</span>
-                </Link>
-              )}
-            </nav>
-          </div>
-
-          {activeProjectId && projectName && (
-            <div className="tf-sidebar-section">
-              <span className="tf-sidebar-section-title">DỰ ÁN HIỆN TẠI</span>
-              <div className="tf-sidebar-active-project">
-                <div className="tf-project-mini-dot" />
-                <span className="tf-project-mini-name">{projectName}</span>
-              </div>
-            </div>
-          )}
-
-          {onOpenCreateProject && (
-            <div className="tf-sidebar-cta">
-              <button
-                type="button"
-                className="tf-sidebar-new-btn"
-                onClick={() => {
-                  onClose();
-                  onOpenCreateProject();
-                }}
-              >
-                <PlusIcon size={16} />
-                <span>Tạo dự án mới</span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="tf-sidebar-footer">
-          <div className="tf-sidebar-user">
-            <Avatar name={user?.name} email={user?.email} size="sm" />
-            <div className="tf-sidebar-user-info">
-              <span className="tf-sidebar-user-name">{user?.name || user?.email}</span>
-              <span className="tf-sidebar-user-email">{user?.email}</span>
-            </div>
-            <button
-              type="button"
-              className="tf-sidebar-logout-btn"
-              onClick={() => void signOut()}
-              title="Đăng xuất"
-              aria-label="Đăng xuất"
+          <nav className="tf-sidebar-nav" aria-label="Dự án">
+            <Link
+              to="/projects"
+              className={`tf-sidebar-link ${isProjectsPage && !isArchive ? 'active' : ''}`}
+              aria-current={isProjectsPage && !isArchive ? 'page' : undefined}
+              onClick={onClose}
             >
-              <LogOutIcon size={16} />
-            </button>
-          </div>
+              <FolderIcon size={18} />
+              <span>Dự án của bạn</span>
+            </Link>
+
+            {visibleProjects.length > 0 && (
+              <ul className="tf-sidebar-projects">
+                {visibleProjects.map((project) => (
+                  <li key={project.id}>
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className={`tf-sidebar-link ${activeProjectId === project.id ? 'active' : ''}`}
+                      aria-current={activeProjectId === project.id ? 'page' : undefined}
+                      onClick={onClose}
+                    >
+                      <FolderIcon size={16} />
+                      <span>{project.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Link
+              to="/projects?view=archived"
+              className={`tf-sidebar-link tf-sidebar-archive ${isArchive ? 'active' : ''}`}
+              aria-current={isArchive ? 'page' : undefined}
+              onClick={onClose}
+            >
+              <ArchiveIcon size={18} />
+              <span>Dự án đã lưu trữ</span>
+            </Link>
+          </nav>
         </div>
       </aside>
     </>

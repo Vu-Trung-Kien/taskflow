@@ -105,17 +105,17 @@ flowchart TD
 4. **Xử lý lỗi**: Mọi thông báo lỗi từ backend (sai thông tin, email trùng, hết phiên) được hiển thị trực tiếp trong banner thông báo chuẩn accessibility (`role="alert"`).
 
 ### 3.2. Luồng Quản lý Dự án (`/projects`)
-1. **Xem dự án hoạt động**: Hiển thị lưới card các dự án mà người dùng đang tham gia với đầy đủ Monogram, Tên, Mô tả, Vai trò (`Chủ dự án`, `Thành viên`, `Người xem`) và ngày tạo.
+1. **Xem dự án hoạt động**: Hiển thị bảng các dự án mà người dùng đang tham gia, gồm tên, mô tả, vai trò (`Chủ dự án`, `Thành viên`, `Người xem`) và ngày tạo.
 2. **Tìm kiếm thời gian thực (Instant Search)**: Ô input tìm kiếm ở toolbar lọc danh sách ngay khi gõ mà không cần reload trang.
-3. **Tạo dự án mới**: Người dùng có thể nhấn vào card "＋ Tạo dự án mới" hoặc nút ở góc phải. Modal dialog xuất hiện cho phép nhập tên dự án (tối đa 120 ký tự) và mô tả.
-4. **Xem & Khôi phục dự án đã lưu trữ**: Bật toggle "Hiện dự án đã lưu trữ" sẽ chuyển danh sách sang các dự án đã archive. Nhấn "Khôi phục dự án" để đưa dự án hoạt động trở lại.
+3. **Tạo dự án mới**: Người dùng nhấn **Tạo dự án** ở góc phải. Modal dialog xuất hiện cho phép nhập tên dự án (tối đa 120 ký tự) và mô tả.
+4. **Xem & Khôi phục dự án đã lưu trữ**: Chọn **Dự án đã lưu trữ** ở thanh điều hướng để mở `/projects?view=archived`. Chủ dự án có thể nhấn **Khôi phục**.
 
 ### 3.3. Luồng Không gian làm việc (`/projects/:projectId`)
 Màn hình trung tâm của TaskFlow được tổ chức thành 3 Tab chức năng:
 
 #### Tab 1: Công việc (Tasks)
 - **Danh sách công việc**:
-  - Hiển thị các cột: Trạng thái, Tiêu đề, Mức độ ưu tiên, Người phụ trách, Hạn chót.
+  - Hiển thị các cột công việc, trạng thái, mức ưu tiên, người phụ trách và hạn chót. Nút **Tạo công việc** mở biểu mẫu trong hộp thoại.
 - **Thùng rác (Deleted Tasks)**:
   - Bật toggle "Thùng rác" để xem các công việc đã bị xóa mềm và thực hiện "Khôi phục" chỉ với 1 click.
 - **Bộ lọc & Xuất CSV**:
@@ -129,7 +129,7 @@ Màn hình trung tâm của TaskFlow được tổ chức thành 3 Tab chức n�
   - **Tệp đính kèm (Attachments)**: Tải file lên (tối đa 10 MiB), tải về qua S3 Presigned URL, xóa tệp với hộp thoại xác nhận.
 
 #### Tab 2: Báo cáo & Phân tích (Dashboard)
-- 4 thẻ KPI nổi bật: **Tổng số việc**, **Đã hoàn thành (% tỷ lệ)**, **Đang thực hiện**, **Quá hạn**.
+- Ba thẻ số liệu hiển thị tổng công việc, số đã hoàn tất và số quá hạn. Tỷ lệ hoàn thành hiển thị cạnh thanh phân bố trạng thái.
 - Thanh tiến độ tổng thể trực quan với cảnh báo công việc đang bị chặn (nếu có).
 - **Phân bố Trạng thái & Mức ưu tiên tương tác (Interactive Filtering)**: Khi người dùng nhấp vào bất kỳ thanh trạng thái nào (ví dụ: *Bị chặn* hoặc *Khẩn cấp*), hệ thống sẽ tự động chuyển sang Tab Công việc và áp dụng bộ lọc tương ứng.
 - **Bảng tải công việc theo thành viên (Team Workload)**: Thống kê chi tiết từng người được giao bao nhiêu việc, đã hoàn thành bao nhiêu, quá hạn bao nhiêu và thanh % tiến độ cá nhân.
@@ -138,7 +138,7 @@ Màn hình trung tâm của TaskFlow được tổ chức thành 3 Tab chức n�
 #### Tab 3: Quản lý Thành viên (Members)
 - Danh sách thành viên tham gia kèm nhãn vai trò và nhãn "(Bạn)".
 - **Chỉ dành cho Chủ dự án (OWNER)**:
-  - Form mời thành viên mới bằng email và chọn vai trò khởi đầu (`MEMBER` hoặc `VIEWER`).
+  - Nút **Thêm thành viên** mở hộp thoại nhập email và chọn vai trò (`MEMBER` hoặc `VIEWER`).
   - Dropdown đổi vai trò trực tiếp giữa `Thành viên` và `Người xem`.
   - Nút **Chuyển quyền Chủ dự án** kèm modal cảnh báo xác nhận.
   - Nút **Xóa khỏi dự án** kèm modal cảnh báo xác nhận.
