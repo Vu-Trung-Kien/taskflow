@@ -2,39 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { projectApi, taskApi, ApiError } from '../api';
 import { useAuth } from '../auth';
-import type { Project, ProjectMember, Task, TaskStatus } from '../types';
+import type { Project, ProjectMember, Task } from '../types';
 import { AppLayout } from '../components/layout/AppLayout';
 import { ProjectHeader } from '../components/workspace/ProjectHeader';
 import { WorkspaceTabs, type WorkspaceTab } from '../components/workspace/WorkspaceTabs';
 import { TaskRow } from '../components/tasks/TaskRow';
-import { TaskCreateForm } from '../components/tasks/TaskCreateForm';
+import { TaskCreateForm, priorityLabels, statusLabels } from '../components/tasks/TaskCreateForm';
 import { TaskDetailsPanel } from '../components/tasks/TaskDetailsPanel';
 import { DashboardPanel } from '../components/dashboard/DashboardPanel';
 import { MembersPanel } from '../components/members/MembersPanel';
 import { EmptyState } from '../components/ui/EmptyState';
+import { Modal } from '../components/ui/Modal';
 import { Button } from '../components/ui/Button';
 import {
-  FilterIcon,
+  PlusIcon,
   DownloadIcon,
   TrashIcon,
   Loader2Icon,
   AlertCircleIcon,
   CheckCircleIcon,
 } from '../components/icons';
-
-export const statusLabels: Record<TaskStatus, string> = {
-  TODO: 'Cần làm',
-  IN_PROGRESS: 'Đang làm',
-  DONE: 'Hoàn tất',
-  BLOCKED: 'Bị chặn',
-};
-
-export const priorityLabels = {
-  LOW: 'Thấp',
-  MEDIUM: 'Trung bình',
-  HIGH: 'Cao',
-  URGENT: 'Khẩn cấp',
-};
 
 function messageOf(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -43,16 +30,22 @@ function messageOf(error: unknown): string {
 
 export function WorkspacePage() {
   const { projectId = '' } = useParams();
+  return <ProjectWorkspace key={projectId} projectId={projectId} />;
+}
+
+function ProjectWorkspace({ projectId }: { projectId: string }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [project, setProject] = useState<(Project & { members: ProjectMember[] }) | null>(null);
+  const [projectShortcuts, setProjectShortcuts] = useState<Project[]>();
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
   const [showDeleted, setShowDeleted] = useState(false);
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const [tab, setTab] = useState<WorkspaceTab>('tasks');
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -62,8 +55,9 @@ export function WorkspacePage() {
     () => members.find((member) => member.userId === user?.id)?.role ?? 'VIEWER',
     [members, user?.id],
   );
-  const canEdit = role === 'OWNER' || role === 'MEMBER';
-  const canManage = role === 'OWNER';
+  const canEdit = !project?.archivedAt && (role === 'OWNER' || role === 'MEMBER');
+  const canManage = !project?.archivedAt && role === 'OWNER';
+  const listedTasks = tasks.filter((task) => showDeleted || !task.parentTaskId);
 
   async function loadWorkspace() {
     setLoading(true);
@@ -91,6 +85,18 @@ export function WorkspacePage() {
   useEffect(() => {
     void loadWorkspace();
   }, [projectId, status, priority, showDeleted]);
+
+  useEffect(() => {
+    let current = true;
+    void projectApi.list()
+      .then((projects) => {
+        if (current) setProjectShortcuts(projects.filter((project) => !project.archivedAt));
+      })
+      .catch(() => {
+        // The current project still appears in the sidebar if shortcuts fail to load.
+      });
+    return () => { current = false; };
+  }, []);
 
   async function refreshTasks() {
     try {
@@ -179,6 +185,7 @@ export function WorkspacePage() {
     <AppLayout
       activeProjectId={project.id}
       projectName={project.name}
+      projects={projectShortcuts}
       breadcrumbs={
         <div className="tf-breadcrumb-chain">
           <Link to="/projects" className="tf-breadcrumb-link">
@@ -210,36 +217,29 @@ export function WorkspacePage() {
         <WorkspaceTabs
           activeTab={tab}
           onChangeTab={setTab}
-          tasksCount={tasks.length}
-          membersCount={members.length}
         />
 
         {/* Tab 1: Tasks */}
         {tab === 'tasks' && (
           <section className="tf-tasks-view-wrapper">
             <div className="tf-tasks-main-column">
-              {/* Task Toolbar */}
+              <h2 className="tf-section-title">{showDeleted ? 'Thùng rác' : 'Danh sách công việc'}</h2>
               <div className="tf-tasks-toolbar">
-                <div className="tf-tasks-toolbar-title">
-                  <h2>{showDeleted ? 'Thùng rác (Đã xóa)' : 'Danh sách công việc'}</h2>
-                  <p className="tf-text-muted">
-                    {showDeleted
-                      ? 'Xem và khôi phục các công việc đã bị xóa tạm thời.'
-                      : 'Chọn một công việc để xem hoặc chỉnh sửa chi tiết.'}
-                  </p>
-                </div>
-
+                {canEdit && !showDeleted && (
+                  <Button variant="primary" icon={<PlusIcon size={16} />} onClick={() => setCreateTaskOpen(true)}>
+                    Tạo công việc
+                  </Button>
+                )}
                 <div className="tf-tasks-controls">
                   {/* Status Filter */}
                   <div className="tf-filter-select-wrap">
-                    <FilterIcon size={13} className="tf-filter-icon" />
                     <select
                       aria-label="Lọc trạng thái"
                       value={status}
                       onChange={(e) => setStatus(e.target.value)}
                       className="tf-select tf-select-sm"
                     >
-                      <option value="">Tất cả trạng thái</option>
+                      <option value="">Trạng thái</option>
                       {Object.entries(statusLabels).map(([key, value]) => (
                         <option key={key} value={key}>
                           {value}
@@ -256,7 +256,7 @@ export function WorkspacePage() {
                       onChange={(e) => setPriority(e.target.value)}
                       className="tf-select tf-select-sm"
                     >
-                      <option value="">Mọi mức độ ưu tiên</option>
+                      <option value="">Mức ưu tiên</option>
                       {Object.entries(priorityLabels).map(([key, value]) => (
                         <option key={key} value={key}>
                           {value}
@@ -295,13 +295,18 @@ export function WorkspacePage() {
                 </div>
               </div>
 
-              {/* Task Create Inline Card */}
-              {canEdit && !showDeleted && (
-                <TaskCreateForm
-                  projectId={projectId}
-                  members={members}
-                  onCreated={refreshTasks}
-                />
+              {createTaskOpen && canEdit && !showDeleted && (
+                <Modal isOpen onClose={() => setCreateTaskOpen(false)} title="Tạo công việc" maxWidth="lg">
+                  <TaskCreateForm
+                    projectId={projectId}
+                    members={members}
+                    onCancel={() => setCreateTaskOpen(false)}
+                    onCreated={async () => {
+                      setCreateTaskOpen(false);
+                      await refreshTasks();
+                    }}
+                  />
+                </Modal>
               )}
 
               {/* Loading Indicator */}
@@ -313,7 +318,7 @@ export function WorkspacePage() {
               )}
 
               {/* Empty State */}
-              {!loading && tasks.length === 0 && (
+              {!loading && listedTasks.length === 0 && (
                 <EmptyState
                   icon={showDeleted ? <TrashIcon size={36} /> : <CheckCircleIcon size={36} />}
                   title={showDeleted ? 'Thùng rác trống' : 'Chưa có công việc nào'}
@@ -328,20 +333,18 @@ export function WorkspacePage() {
               )}
 
               {/* List View */}
-              {!loading && tasks.length > 0 && (
-                <div className="tf-task-list-view">
+              {!loading && listedTasks.length > 0 && (
+                <div className={`tf-task-list-view ${showDeleted ? 'tf-task-list-deleted' : ''}`}>
                   <div className="tf-task-list-header">
+                    <span className="tf-list-header-title">Công việc</span>
                     <span className="tf-list-header-status">Trạng thái</span>
-                    <span className="tf-list-header-title">Tiêu đề & Mô tả</span>
                     <span className="tf-list-header-priority">Ưu tiên</span>
-                    <span className="tf-list-header-assignee">Người phụ trách</span>
+                    <span className="tf-list-header-assignee">Phụ trách</span>
                     <span className="tf-list-header-due">Hạn chót</span>
                     {showDeleted && <span className="tf-list-header-actions">Thao tác</span>}
                   </div>
                   <div className="tf-task-list-body">
-                    {tasks
-                      .filter((task) => showDeleted || !task.parentTaskId)
-                      .map((task) => (
+                    {listedTasks.map((task) => (
                         <TaskRow
                           key={task.id}
                           task={task}

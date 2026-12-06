@@ -1,13 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { projectApi } from '../api';
 import type { Project } from '../types';
 import { ProjectsPage } from './ProjectsPage';
 
-vi.mock('../components/layout/AppLayout', () => ({
-  AppLayout: ({ children }: { children: ReactNode }) => <>{children}</>,
+vi.mock('../auth', () => ({
+  useAuth: () => ({ sessionError: null }),
+}));
+
+vi.mock('../components/layout/TopBar', () => ({
+  TopBar: () => null,
 }));
 
 it('shows only projects that match the selected archive view', async () => {
@@ -34,16 +37,15 @@ it('shows only projects that match the selected archive view', async () => {
   try {
     render(<MemoryRouter><ProjectsPage /></MemoryRouter>);
 
-    expect(await screen.findByText(active.name)).toBeInTheDocument();
+    expect(await screen.findByRole('rowheader', { name: active.name })).toBeInTheDocument();
     expect(screen.queryByText(archived.name)).not.toBeInTheDocument();
 
-    const archiveToggle = screen.getByRole('checkbox', { name: 'Hiện dự án đã lưu trữ' });
-    fireEvent.click(archiveToggle);
+    fireEvent.click(screen.getByRole('link', { name: 'Dự án đã lưu trữ' }));
     expect(await screen.findByText(archived.name)).toBeInTheDocument();
-    expect(screen.queryByText(active.name)).not.toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: active.name })).not.toBeInTheDocument();
 
-    fireEvent.click(archiveToggle);
-    expect(await screen.findByText(active.name)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Dự án của bạn' }));
+    expect(await screen.findByRole('rowheader', { name: active.name })).toBeInTheDocument();
     expect(screen.queryByText(archived.name)).not.toBeInTheDocument();
   } finally {
     list.mockRestore();

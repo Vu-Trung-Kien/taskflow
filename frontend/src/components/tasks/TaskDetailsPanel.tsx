@@ -1,7 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import type { Attachment, Comment, ProjectMember, Task, TaskPriority, TaskStatus } from '../../types';
 import { taskApi, collaborationApi, uploadFile, ApiError } from '../../api';
-import { StatusBadge, PriorityBadge } from '../ui/Badge';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { ConfirmModal } from '../ui/ConfirmModal';
@@ -289,12 +288,12 @@ export function TaskDetailsPanel({
 
   return (
     <>
-      <div className="tf-panel-backdrop" onClick={onClose} />
+      <div className="tf-panel-backdrop" onClick={onClose} aria-hidden="true" />
       <aside className="tf-task-panel" aria-label="Chi tiết công việc">
         {/* Panel Header */}
         <div className="tf-task-panel-header">
-          <div className="tf-panel-header-badge">
-            <span className="tf-eyebrow">CHI TIẾT CÔNG VIỆC</span>
+          <div className="tf-panel-header-title">
+            <h2 className="tf-panel-heading">{task.title}</h2>
             {task.parentTaskId && <span className="tf-badge tf-badge-default">Công việc con</span>}
           </div>
           <div className="tf-panel-header-actions">
@@ -337,7 +336,7 @@ export function TaskDetailsPanel({
 
         <div className="tf-task-panel-content">
           {/* Title & Description or Edit Mode */}
-          {editingTask ? (
+          {editingTask && (
             <form onSubmit={handleSaveTaskTitleDesc} className="tf-panel-edit-form">
               <div className="tf-field-group">
                 <label className="tf-field-label required">Tiêu đề</label>
@@ -374,27 +373,16 @@ export function TaskDetailsPanel({
                 </Button>
               </div>
             </form>
-          ) : (
-            <div className="tf-panel-hero-title">
-              <div className="tf-panel-title-row">
-                <StatusBadge status={task.status} />
-                <PriorityBadge priority={task.priority} />
-              </div>
-              <h2 className="tf-panel-heading">{task.title}</h2>
-              <p className="tf-panel-desc-text">
-                {task.description || <span className="tf-text-muted">Chưa có mô tả chi tiết.</span>}
-              </p>
-            </div>
           )}
 
           {/* Properties Grid */}
           <div className="tf-panel-properties-section">
-            <span className="tf-section-subtitle">THUỘC TÍNH CÔNG VIỆC</span>
             <div className="tf-properties-grid">
               <div className="tf-property-field">
-                <label className="tf-property-label">Trạng thái</label>
+                <label htmlFor="task-status" className="tf-property-label">Trạng thái</label>
                 <select
                   disabled={!canEdit}
+                  id="task-status"
                   value={task.status}
                   onChange={(e) => void updateTask({ status: e.target.value })}
                   className="tf-select tf-property-select"
@@ -408,9 +396,10 @@ export function TaskDetailsPanel({
               </div>
 
               <div className="tf-property-field">
-                <label className="tf-property-label">Mức ưu tiên</label>
+                <label htmlFor="task-priority" className="tf-property-label">Mức ưu tiên</label>
                 <select
                   disabled={!canEdit}
+                  id="task-priority"
                   value={task.priority}
                   onChange={(e) => void updateTask({ priority: e.target.value })}
                   className="tf-select tf-property-select"
@@ -424,11 +413,12 @@ export function TaskDetailsPanel({
               </div>
 
               <div className="tf-property-field">
-                <label className="tf-property-label">
+                <label htmlFor="task-assignee" className="tf-property-label">
                   <UsersIcon size={12} /> Người phụ trách
                 </label>
                 <select
                   disabled={!canEdit}
+                  id="task-assignee"
                   value={task.assigneeId ?? ''}
                   onChange={(e) => void updateTask({ assigneeId: e.target.value || null })}
                   className="tf-select tf-property-select"
@@ -443,12 +433,13 @@ export function TaskDetailsPanel({
               </div>
 
               <div className="tf-property-field">
-                <label className="tf-property-label">
-                  <CalendarIcon size={12} /> Hạn hoàn thành
+                <label htmlFor="task-due-date" className="tf-property-label">
+                  <CalendarIcon size={12} /> Hạn chót
                 </label>
                 <input
                   disabled={!canEdit}
                   type="date"
+                  id="task-due-date"
                   value={task.dueAt ? task.dueAt.slice(0, 10) : ''}
                   onChange={(e) =>
                     void updateTask({
@@ -462,6 +453,13 @@ export function TaskDetailsPanel({
               </div>
             </div>
           </div>
+
+          {!editingTask && task.description && (
+            <section className="tf-panel-section">
+              <h3 className="tf-panel-label">Mô tả</h3>
+              <p className="tf-panel-desc-text">{task.description}</p>
+            </section>
+          )}
 
           {/* Subtasks Section */}
           {!task.parentTaskId && (
@@ -731,7 +729,7 @@ export function TaskDetailsPanel({
                   <UploadCloudIcon size={24} className="tf-upload-cloud-icon" />
                   <div className="tf-upload-text">
                     <strong>{uploading ? 'Đang tải tệp lên...' : 'Bấm để tải tệp lên'}</strong>
-                    <span>Hỗ trợ tệp tài liệu, ảnh, tệp nén (tối đa 10 MiB)</span>
+                    <span>Định dạng mặc định: PDF, TXT, GIF, JPEG, PNG, WebP · Tối đa 10 MiB</span>
                   </div>
                   <input
                     type="file"

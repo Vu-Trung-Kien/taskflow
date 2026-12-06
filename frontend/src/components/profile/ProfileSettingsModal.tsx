@@ -3,13 +3,10 @@ import { useAuth } from '../../auth';
 import { authApi } from '../../api';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { Avatar } from '../ui/Avatar';
 import {
   AlertCircleIcon,
   CheckCircleIcon,
   Loader2Icon,
-  ShieldIcon,
-  UserIcon,
 } from '../icons';
 
 interface ProfileSettingsModalProps {
@@ -102,57 +99,33 @@ export function ProfileSettingsModal({ isOpen, onClose }: ProfileSettingsModalPr
       isOpen={isOpen}
       onClose={handleClose}
       title="Cài đặt tài khoản"
-      description="Quản lý thông tin cá nhân và bảo mật tài khoản TaskFlow của bạn."
       maxWidth="md"
     >
       <div className="tf-profile-settings">
-        {/* Navigation Tabs */}
-        <div className="tf-modal-tabs" style={{ display: 'flex', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
+        <div className="tf-modal-tabs" role="tablist" aria-label="Cài đặt tài khoản">
           <button
             type="button"
-            className={`tf-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'profile'}
+            className={activeTab === 'profile' ? 'active' : ''}
             onClick={() => setActiveTab('profile')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              border: 'none',
-              cursor: 'pointer',
-              fontWeight: 500,
-              backgroundColor: activeTab === 'profile' ? 'var(--color-primary-light, #eff6ff)' : 'transparent',
-              color: activeTab === 'profile' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-            }}
           >
-            <UserIcon size={16} />
-            <span>Hồ sơ cá nhân</span>
+            Hồ sơ cá nhân
           </button>
           <button
             type="button"
-            className={`tf-tab-btn ${activeTab === 'password' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'password'}
+            className={activeTab === 'password' ? 'active' : ''}
             onClick={() => setActiveTab('password')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              border: 'none',
-              cursor: 'pointer',
-              fontWeight: 500,
-              backgroundColor: activeTab === 'password' ? 'var(--color-primary-light, #eff6ff)' : 'transparent',
-              color: activeTab === 'password' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-            }}
           >
-            <ShieldIcon size={16} />
-            <span>Đổi mật khẩu & Bảo mật</span>
+            Đổi mật khẩu
           </button>
         </div>
 
         {/* Tab 1: Profile Information */}
         {activeTab === 'profile' && (
-          <form onSubmit={(e) => void handleUpdateProfile(e)} className="tf-form-stack" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={(e) => void handleUpdateProfile(e)} className="tf-form-stack">
             {profileSuccess && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: '#ecfdf5', color: '#065f46', fontSize: '14px' }}>
                 <CheckCircleIcon size={16} />
@@ -166,45 +139,22 @@ export function ProfileSettingsModal({ isOpen, onClose }: ProfileSettingsModalPr
               </div>
             )}
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '12px', background: 'var(--color-bg-subtle, #f8fafc)', borderRadius: 'var(--radius-md)' }}>
-              <Avatar name={name || user.name} email={user.email} size="lg" />
-              <div>
-                <div style={{ fontWeight: 600, color: 'var(--color-text-main)' }}>{name || user.name || 'Người dùng'}</div>
-                <div style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{user.email}</div>
-              </div>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px' }}>
-                Địa chỉ Email
-              </label>
+            <div className="tf-field-group">
+              <label htmlFor="profile-name" className="tf-field-label">Tên hiển thị</label>
               <input
-                type="email"
-                value={user.email}
-                disabled
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-subtle, #f8fafc)', color: 'var(--color-text-muted)' }}
-              />
-              <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '4px', display: 'block' }}>
-                Email đăng nhập là duy nhất và không thể thay đổi.
-              </span>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px' }}>
-                Tên hiển thị
-              </label>
-              <input
-                type="text"
+                id="profile-name"
+                className="tf-input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nhập họ và tên hiển thị..."
                 maxLength={100}
                 required
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
               />
             </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+            <div className="tf-field-group">
+              <label htmlFor="profile-email" className="tf-field-label">Email</label>
+              <input id="profile-email" className="tf-input" type="email" value={user.email} readOnly />
+            </div>
+            <div className="tf-modal-actions">
               <Button type="button" variant="outline" onClick={handleClose}>
                 Hủy
               </Button>
@@ -224,7 +174,7 @@ export function ProfileSettingsModal({ isOpen, onClose }: ProfileSettingsModalPr
 
         {/* Tab 2: Change Password */}
         {activeTab === 'password' && (
-          <form onSubmit={(e) => void handleChangePassword(e)} className="tf-form-stack" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={(e) => void handleChangePassword(e)} className="tf-form-stack">
             {passwordSuccess && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: '#ecfdf5', color: '#065f46', fontSize: '14px' }}>
                 <CheckCircleIcon size={16} />

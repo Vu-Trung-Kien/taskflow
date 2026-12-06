@@ -50,27 +50,32 @@ export function TaskRow({
   return (
     <article
       className={`tf-task-row ${selected ? 'selected' : ''} ${deleted ? 'deleted' : ''}`}
-      onClick={() => {
-        if (!deleted) onSelect();
-      }}
-      role="button"
-      tabIndex={deleted ? -1 : 0}
+      onClick={deleted ? undefined : onSelect}
     >
+      <div className="tf-task-row-main-col">
+        {deleted ? (
+          <strong className="tf-task-row-title">{task.title}</strong>
+        ) : (
+          <button type="button" className="tf-task-row-title" aria-expanded={selected} onClick={(event) => {
+            event.stopPropagation();
+            onSelect();
+          }}>
+            {task.title}
+          </button>
+        )}
+        <span className="tf-task-row-snippet">
+          {task.parentTaskId
+            ? '↳ Công việc con'
+            : task.description}
+        </span>
+      </div>
+
       <div className="tf-task-row-status-col">
         <StatusBadge status={task.status} />
       </div>
 
-      <div className="tf-task-row-main-col">
-        <strong className="tf-task-row-title">{task.title}</strong>
-        <span className="tf-task-row-snippet">
-          {task.parentTaskId
-            ? '↳ Công việc con'
-            : task.description || 'Chưa có mô tả'}
-        </span>
-      </div>
-
       <div className="tf-task-row-priority-col">
-        <PriorityBadge priority={task.priority} />
+        <PriorityBadge priority={task.priority} showDot />
       </div>
 
       <div className="tf-task-row-assignee-col">
@@ -111,7 +116,7 @@ export function TaskRow({
         </div>
       )}
 
-      {error && <span className="tf-inline-error">{error}</span>}
+      {error && <span className="tf-inline-error" role="alert">{error}</span>}
     </article>
   );
 }

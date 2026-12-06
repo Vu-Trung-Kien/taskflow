@@ -7,21 +7,17 @@ import { AlertCircleIcon } from '../icons';
 interface AppLayoutProps {
   children: ReactNode;
   breadcrumbs?: ReactNode;
-  onOpenCreateProject?: () => void;
-  includeArchived?: boolean;
-  onToggleArchived?: (val: boolean) => void;
   activeProjectId?: string;
   projectName?: string;
+  projects?: Array<{ id: string; name: string }>;
 }
 
 export function AppLayout({
   children,
   breadcrumbs,
-  onOpenCreateProject,
-  includeArchived,
-  onToggleArchived,
   activeProjectId,
   projectName,
+  projects,
 }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { sessionError } = useAuth();
@@ -31,17 +27,16 @@ export function AppLayout({
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        onOpenCreateProject={onOpenCreateProject}
-        includeArchived={includeArchived}
-        onToggleArchived={onToggleArchived}
         activeProjectId={activeProjectId}
         projectName={projectName}
+        projects={projects}
       />
 
       <div className="tf-main-wrapper">
         <TopBar
           breadcrumbs={breadcrumbs}
           onToggleSidebar={() => setSidebarOpen(true)}
+          sidebarOpen={sidebarOpen}
         />
 
         {sessionError && (

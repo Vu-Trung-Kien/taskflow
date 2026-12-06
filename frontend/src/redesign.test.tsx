@@ -102,7 +102,8 @@ describe('MembersPanel component', () => {
     expect(screen.getByText('Thành viên dự án')).toBeInTheDocument();
     expect(screen.getAllByText('Nguyễn Văn A').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Trần Thị B').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Mời thành viên mới')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
+    expect(screen.getByRole('dialog', { name: 'Mời thành viên mới' })).toBeInTheDocument();
   });
 });
 

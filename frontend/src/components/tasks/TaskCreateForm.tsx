@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { ProjectMember, TaskPriority, TaskStatus } from '../../types';
 import { taskApi, ApiError } from '../../api';
 import { Button } from '../ui/Button';
-import { PlusIcon, XIcon, CalendarIcon, UsersIcon } from '../icons';
+import { CalendarIcon, UsersIcon } from '../icons';
 
 export const statusLabels: Record<TaskStatus, string> = {
   TODO: 'Cần làm',
@@ -22,16 +22,15 @@ interface TaskCreateFormProps {
   projectId: string;
   members: ProjectMember[];
   onCreated: () => Promise<void>;
-  defaultStatus?: TaskStatus;
+  onCancel: () => void;
 }
 
 export function TaskCreateForm({
   projectId,
   members,
   onCreated,
-  defaultStatus = 'TODO',
+  onCancel,
 }: TaskCreateFormProps) {
-  const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -46,13 +45,12 @@ export function TaskCreateForm({
       await taskApi.create(projectId, {
         title: String(form.get('title') ?? '').trim(),
         description: String(form.get('description') ?? '').trim() || undefined,
-        status: String(form.get('status') ?? defaultStatus),
+        status: String(form.get('status') ?? 'TODO'),
         priority: String(form.get('priority') ?? 'MEDIUM'),
         assigneeId: String(form.get('assigneeId') ?? '').trim() || undefined,
         dueAt: dueAtValue ? new Date(`${dueAtValue}T00:00:00.000Z`).toISOString() : undefined,
       });
       formElement.reset();
-      setExpanded(false);
       await onCreated();
     } catch (requestError) {
       setError(requestError instanceof ApiError ? requestError.message : 'Không thể tạo công việc.');
@@ -61,26 +59,12 @@ export function TaskCreateForm({
     }
   }
 
-  if (!expanded) {
-    return (
-      <div className="tf-task-create-collapsed">
-        <button
-          type="button"
-          className="tf-quick-add-btn"
-          onClick={() => setExpanded(true)}
-        >
-          <PlusIcon size={16} />
-          <span>Tạo công việc mới</span>
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="tf-task-create-expanded">
       <form onSubmit={handleSubmit} className="tf-task-create-card">
         <div className="tf-task-create-top">
           <input
+            aria-label="Tên công việc"
             name="title"
             autoFocus
             maxLength={200}
@@ -104,7 +88,7 @@ export function TaskCreateForm({
 
           <div className="tf-select-wrapper">
             <label className="tf-mini-label">Trạng thái</label>
-            <select name="status" defaultValue={defaultStatus} className="tf-select" aria-label="Trạng thái">
+            <select name="status" defaultValue="TODO" className="tf-select" aria-label="Trạng thái">
               {Object.entries(statusLabels).map(([key, value]) => (
                 <option key={key} value={key}>
                   {value}
@@ -141,6 +125,7 @@ export function TaskCreateForm({
         </div>
 
         <textarea
+          aria-label="Mô tả"
           name="description"
           maxLength={10000}
           rows={2}
@@ -159,11 +144,8 @@ export function TaskCreateForm({
             type="button"
             variant="ghost"
             size="sm"
-            icon={<XIcon size={14} />}
-            onClick={() => {
-              setExpanded(false);
-              setError('');
-            }}
+            onClick={onCancel}
+            disabled={saving}
           >
             Hủy
           </Button>

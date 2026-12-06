@@ -1,17 +1,19 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth';
+import { Brand } from './Brand';
 import { Avatar } from '../ui/Avatar';
 import { NotificationBell } from '../notifications/NotificationBell';
-import { ChevronDownIcon, LogOutIcon, SettingsIcon, SparklesIcon } from '../icons';
+import { LogOutIcon, SettingsIcon } from '../icons';
 import { ProfileSettingsModal } from '../profile/ProfileSettingsModal';
 
 interface TopBarProps {
   breadcrumbs?: ReactNode;
   onToggleSidebar?: () => void;
+  sidebarOpen?: boolean;
 }
 
-export function TopBar({ breadcrumbs, onToggleSidebar }: TopBarProps) {
+export function TopBar({ breadcrumbs, onToggleSidebar, sidebarOpen }: TopBarProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -46,24 +48,15 @@ export function TopBar({ breadcrumbs, onToggleSidebar }: TopBarProps) {
             type="button"
             className="tf-mobile-menu-btn"
             onClick={onToggleSidebar}
-            aria-label="Toggle menu"
+            aria-label="Mở thanh điều hướng"
+            aria-expanded={sidebarOpen}
+            aria-controls="taskflow-sidebar"
           >
             <span className="tf-hamburger-icon" />
           </button>
         )}
-        <Link to="/projects" className="tf-topbar-brand">
-          <div className="tf-brand-icon">
-            <SparklesIcon size={16} />
-          </div>
-          <span className="tf-brand-text">TaskFlow</span>
-        </Link>
-
-        {breadcrumbs && (
-          <div className="tf-topbar-breadcrumbs">
-            <span className="tf-breadcrumb-separator">/</span>
-            {breadcrumbs}
-          </div>
-        )}
+        <Brand className="tf-topbar-brand" />
+        {breadcrumbs && <div className="tf-topbar-breadcrumbs">{breadcrumbs}</div>}
       </div>
 
       <div className="tf-topbar-right">
@@ -78,10 +71,6 @@ export function TopBar({ breadcrumbs, onToggleSidebar }: TopBarProps) {
             aria-label="Hồ sơ tài khoản"
           >
             <Avatar name={user?.name} email={user?.email} size="sm" />
-            <div className="tf-user-profile-info">
-              <span className="tf-user-profile-name">{user?.name || user?.email || 'Người dùng'}</span>
-            </div>
-            <ChevronDownIcon size={14} className="tf-text-muted" />
           </button>
 
           {userMenuOpen && (

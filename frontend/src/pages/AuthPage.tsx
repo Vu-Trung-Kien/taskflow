@@ -4,13 +4,10 @@ import { ApiError, authApi } from '../api';
 import { useAuth } from '../auth';
 import {
   AlertCircleIcon,
-  CheckCircleIcon,
   EyeIcon,
   EyeOffIcon,
-  SparklesIcon,
-  UsersIcon,
-  BarChart3Icon,
 } from '../components/icons';
+import { Brand } from '../components/layout/Brand';
 import { Button } from '../components/ui/Button';
 
 function messageOf(error: unknown): string {
@@ -52,96 +49,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
 
   return (
     <main className="tf-auth-layout">
-      {/* Left Pitch Showcase */}
-      <section className="tf-auth-showcase">
-        <div className="tf-auth-showcase-content">
-          <Link to="/login" className="tf-auth-brand">
-            <div className="tf-brand-icon-lg">
-              <SparklesIcon size={22} />
-            </div>
-            <span className="tf-brand-logo-text">TaskFlow</span>
-          </Link>
-
-          <div className="tf-auth-hero-copy">
-            <div className="tf-auth-tag">
-              <span className="tf-tag-dot" />
-              NỀN TẢNG QUẢN LÝ CÔNG VIỆC THẾ HỆ MỚI
-            </div>
-            <h1 className="tf-auth-hero-heading">
-              Tổ chức mọi dự án.<br />Nâng tầm hiệu suất đội ngũ.
-            </h1>
-            <p className="tf-auth-hero-desc">
-              Không gian làm việc trực quan để quản lý công việc, theo dõi tiến độ và cộng tác trong nhóm.
-            </p>
-          </div>
-
-          <div className="tf-auth-preview-card">
-            <div className="tf-preview-header">
-              <div className="tf-preview-dots">
-                <span className="dot dot-red" />
-                <span className="dot dot-yellow" />
-                <span className="dot dot-green" />
-              </div>
-              <span className="tf-preview-title">TaskFlow Workspace</span>
-            </div>
-            <div className="tf-preview-body">
-              <div className="tf-preview-task">
-                <div className="tf-preview-task-top">
-                  <span className="tf-preview-badge">Khẩn cấp</span>
-                  <span className="tf-preview-time">Hạn hôm nay</span>
-                </div>
-                <div className="tf-preview-task-name">Thiết kế hệ thống Design System v2.0</div>
-                <div className="tf-preview-progress">
-                  <div className="tf-preview-bar" style={{ width: '80%' }} />
-                </div>
-              </div>
-
-              <div className="tf-preview-features-list">
-                <div className="tf-preview-feature">
-                  <BarChart3Icon size={16} />
-                  <span>Báo cáo tiến độ phân tích chi tiết</span>
-                </div>
-                <div className="tf-preview-feature">
-                  <UsersIcon size={16} />
-                  <span>Phân quyền và phối hợp nhiều thành viên</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="tf-auth-showcase-footer">
-            <div className="tf-auth-check-items">
-              <span className="tf-check-pill">
-                <CheckCircleIcon size={14} /> Bảo mật & mã hóa
-              </span>
-              <span className="tf-check-pill">
-                <CheckCircleIcon size={14} /> Trải nghiệm mượt mà
-              </span>
-              <span className="tf-check-pill">
-                <CheckCircleIcon size={14} /> Giao diện tối ưu
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Right Form Main */}
-      <section className="tf-auth-main">
+      <section className="tf-auth-main" aria-labelledby="auth-title">
+        <Brand className="tf-auth-brand" />
         <div className="tf-auth-card">
-          <div className="tf-auth-card-header">
-            <div className="tf-auth-mobile-logo">
-              <div className="tf-brand-icon">
-                <SparklesIcon size={18} />
-              </div>
-              <span>TaskFlow</span>
-            </div>
-            <h2 className="tf-auth-title">{register ? 'Tạo tài khoản mới' : 'Đăng nhập vào tài khoản'}</h2>
-            <p className="tf-auth-subtitle">
-              {register
-                ? 'Bắt đầu quản lý công việc và dự án của nhóm bạn chỉ trong vài giây.'
-                : 'Chào mừng trở lại! Vui lòng nhập thông tin xác thực để tiếp tục.'}
-            </p>
-          </div>
+          <h1 id="auth-title" className="tf-auth-title">{register ? 'Đăng ký' : 'Đăng nhập'}</h1>
 
           {sessionError && (
             <div className="tf-auth-alert" role="alert">
@@ -214,14 +125,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   className="tf-password-toggle-btn"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
                 </button>
               </div>
-              {register && (
-                <span className="tf-field-hint">Mật khẩu cần có ít nhất 12 ký tự để đảm bảo an toàn.</span>
-              )}
             </div>
 
             <Button
@@ -243,7 +150,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               to={register ? '/login' : '/register'}
               className="tf-auth-switch-link"
             >
-              {register ? 'Đăng nhập ngay' : 'Đăng ký miễn phí'}
+              {register ? 'Đăng nhập' : 'Đăng ký'}
             </Link>
           </div>
         </div>

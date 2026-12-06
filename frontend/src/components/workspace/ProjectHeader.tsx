@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import type { Project, ProjectRole } from '../../types';
 import { RoleBadge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -8,8 +7,6 @@ import { ConfirmModal } from '../ui/ConfirmModal';
 import { projectApi } from '../../api';
 import {
   ArchiveIcon,
-  EditIcon,
-  ChevronRightIcon,
   SettingsIcon,
 } from '../icons';
 
@@ -63,45 +60,15 @@ export function ProjectHeader({
     }
   }
 
-  const initial = project.name.trim().slice(0, 1).toUpperCase();
-
   return (
-    <div className="tf-workspace-header-card">
-      {/* Breadcrumb Navigation */}
-      <nav className="tf-breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/projects" className="tf-breadcrumb-link">
-          Dự án
-        </Link>
-        <ChevronRightIcon size={14} className="tf-breadcrumb-separator-icon" />
-        <span className="tf-breadcrumb-active" aria-current="page">
-          {project.name}
-        </span>
-      </nav>
-
-      {/* Main Header Row */}
+    <header className="tf-workspace-header-card">
       <div className="tf-workspace-header-main">
-        <div className="tf-workspace-title-group">
-          <div className="tf-project-monogram-lg">{initial}</div>
-          <div className="tf-project-info">
-            <div className="tf-project-title-row">
-              <h1 className="tf-project-heading">{project.name}</h1>
-              <RoleBadge role={userRole} />
-              {canManage && (
-                <button
-                  type="button"
-                  className="tf-icon-button tf-icon-button-subtle"
-                  onClick={() => setEditModalOpen(true)}
-                  title="Chỉnh sửa thông tin dự án"
-                  aria-label="Chỉnh sửa dự án"
-                >
-                  <EditIcon size={16} />
-                </button>
-              )}
-            </div>
-            <p className="tf-project-description-text">
-              {project.description || 'Chưa có mô tả cho dự án này.'}
-            </p>
+        <div className="tf-project-info">
+          <div className="tf-project-title-row">
+            <h1 className="tf-project-heading">{project.name}</h1>
+            <RoleBadge role={userRole} />
           </div>
+          {project.description && <p className="tf-project-description-text">{project.description}</p>}
         </div>
 
         <div className="tf-workspace-actions">
@@ -195,6 +162,6 @@ export function ProjectHeader({
         variant="danger"
         loading={archiving}
       />
-    </div>
+    </header>
   );
 }
