@@ -9,6 +9,7 @@ RUN --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
     && CGO_ENABLED=0 go build -trimpath -o /usr/bin/caddy github.com/caddyserver/caddy/v2/cmd/caddy
 
 FROM caddy:2.11.9-alpine
+RUN apk upgrade --no-cache
 COPY --from=caddy-build /usr/bin/caddy /usr/bin/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY dist /srv
