@@ -1,0 +1,5 @@
+Quản lý học bổng
+Xây dựng API • tra cứu
+Tiêu chí nghiệm thu
+- Đúng phạm vi phân quyền
+- Có minh chứng kiểm thử

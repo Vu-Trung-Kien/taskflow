@@ -36,3 +36,7 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Private credentials and local evidence from the handover kit
+/handover/access.private
+/handover/results/
