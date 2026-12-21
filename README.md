@@ -96,3 +96,9 @@ Kiểm tra công khai sau khi phát hành:
 - [Tham chiếu API](docs/api/reference.md)
 - [Kiến trúc bảo mật](docs/architecture/security.md)
 - [Các mốc đã hoàn thành](docs/project/roadmap.md)
+
+## Bộ bàn giao dữ liệu
+
+Xem [hướng dẫn phần 03](handover/README.md) để dựng bản demo riêng, khôi phục PostgreSQL, sinh dữ liệu mẫu và đối chiếu kết quả kiểm thử.
+
+Để đóng gói phần 03 từ phiên bản đã commit, chạy `python3 handover/tools/package.py TaskFlow-03.zip` ở gốc repo (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP gồm mã nguồn, dữ liệu và SHA256SUMS. Mật khẩu demo được tạo riêng khi khởi tạo.
