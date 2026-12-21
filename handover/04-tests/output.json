@@ -1,0 +1,123 @@
+[
+  {
+    "id": "API-01",
+    "status": 401,
+    "actual": 401,
+    "ms": 79,
+    "passed": true
+  },
+  {
+    "id": "API-02",
+    "status": 200,
+    "actual": "owner@example.test",
+    "ms": 188,
+    "passed": true
+  },
+  {
+    "id": "API-03",
+    "status": 200,
+    "actual": "member@example.test",
+    "ms": 128,
+    "passed": true
+  },
+  {
+    "id": "API-04",
+    "status": 200,
+    "actual": "viewer@example.test",
+    "ms": 62,
+    "passed": true
+  },
+  {
+    "id": "API-05",
+    "status": 200,
+    "actual": 9,
+    "ms": 25,
+    "passed": true
+  },
+  {
+    "id": "API-06",
+    "status": 200,
+    "actual": 10,
+    "ms": 21,
+    "passed": true
+  },
+  {
+    "id": "API-07",
+    "status": 200,
+    "actual": {
+      "OWNER": 1,
+      "MEMBER": 6,
+      "VIEWER": 1
+    },
+    "ms": 14,
+    "passed": true
+  },
+  {
+    "id": "API-08",
+    "status": 403,
+    "actual": 403,
+    "ms": 9,
+    "passed": true
+  },
+  {
+    "id": "API-09",
+    "status": 403,
+    "actual": 403,
+    "ms": 9,
+    "passed": true
+  },
+  {
+    "id": "API-10",
+    "status": 200,
+    "actual": 29,
+    "ms": 19,
+    "passed": true
+  },
+  {
+    "id": "API-11",
+    "status": 200,
+    "actual": 7,
+    "ms": 16,
+    "passed": true
+  },
+  {
+    "id": "API-12",
+    "status": 400,
+    "actual": 400,
+    "ms": 9,
+    "passed": true
+  },
+  {
+    "id": "API-13",
+    "status": 200,
+    "actual": {
+      "tasks": 29,
+      "members": 8,
+      "comments": 50,
+      "attachments": 3
+    },
+    "ms": 68,
+    "passed": true
+  },
+  {
+    "id": "API-14",
+    "status": 200,
+    "actual": 2,
+    "ms": 14,
+    "passed": true
+  },
+  {
+    "id": "API-15",
+    "status": 200,
+    "actual": true,
+    "ms": 30,
+    "passed": true
+  },
+  {
+    "id": "API-16",
+    "status": 200,
+    "actual": 29,
+    "ms": 18,
+    "passed": true
+  }
+]
