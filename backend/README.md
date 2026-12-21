@@ -68,3 +68,10 @@ Không sửa migration đã phát hành và không reset dữ liệu production.
 - [Yêu cầu sản phẩm](../docs/overview/requirements.md)
 - [Thiết kế cơ sở dữ liệu](../docs/architecture/database.md)
 - [Hướng dẫn triển khai production](../deploy/README.md)
+
+### Sinh dữ liệu demo
+
+Từ gốc repo, chạy `bash handover/demo.sh install` rồi `bash handover/demo.sh seed`.
+Lệnh này khởi tạo PostgreSQL và SeaweedFS riêng, sau đó chạy `npm run db:seed`
+với cấu hình cục bộ. Xem [bộ bàn giao dữ liệu](../handover/README.md) để
+khôi phục bản sao, xem tài khoản và chạy lại các kịch bản API.

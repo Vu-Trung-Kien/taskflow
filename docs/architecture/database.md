@@ -14,6 +14,7 @@ Tài liệu này mô tả chi tiết thiết kế cơ sở dữ liệu của h�
   3. `20261016121500_auth_sessions`: Khởi tạo `auth_sessions` và `refresh_tokens`.
   4. `20261023010000_collaboration`: Khởi tạo `task_comments` và `attachments`.
   5. `20261101000000_notifications`: Khởi tạo bảng `notifications` và enum `notification_type`.
+  6. `20261121000000_task_position` thêm cột `position` và chỉ mục sắp xếp theo dự án, trạng thái.
 - **Nguyên tắc Migration**: Tuyệt đối không sửa đổi các file migration đã phát hành và không reset volume dữ liệu production. Mọi thay đổi cấu trúc đều phải đi qua file migration mới theo hướng an toàn dữ liệu và tương thích ngược.
 
 ---
@@ -155,6 +156,8 @@ Nhằm đảm bảo tốc độ truy vấn khi dữ liệu tăng trưởng, các
 | `project_members` | `project_members_pkey` (`project_id`, `user_id`) | Khóa chính phức hợp, đảm bảo 1 user chỉ có 1 role trong 1 project. |
 | `project_members` | `project_members_user_id_idx` (`user_id`) | Lấy nhanh toàn bộ dự án mà một người dùng tham gia. |
 | `project_members` | `project_members_project_id_role_idx` (`project_id`, `role`) | Kiểm tra vai trò và tìm chủ sở hữu (`OWNER`) của dự án. |
+| `project_members` | `project_members_one_owner_per_project_key` | Giới hạn tối đa một OWNER trên mỗi dự án bằng chỉ mục duy nhất có điều kiện. |
+| `tasks` | `tasks_project_id_status_position_idx` | Sắp xếp công việc theo vị trí trong từng cột trạng thái. |
 | `tasks` | `tasks_project_id_id_key` (`project_id`, `id` UNIQUE) | Ràng buộc then chốt đảm bảo dữ liệu phụ thuộc (sub-task, comment, attachment) không bao giờ bị lẫn chéo dự án. |
 | `tasks` | `tasks_project_id_status_deleted_at_idx` (`project_id`, `status`, `deleted_at`) | Tối ưu lọc task đang hoạt động theo trạng thái. |
 | `tasks` | `tasks_project_id_due_at_idx` (`project_id`, `due_at`) | Thống kê task quá hạn và sắp đến hạn cho Dashboard metrics. |

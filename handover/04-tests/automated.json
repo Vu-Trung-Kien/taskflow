@@ -1,0 +1,450 @@
+[
+  {
+    "id": "UNIT-01",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword throws UnauthorizedException if user is not found",
+    "status": "passed",
+    "ms": 127
+  },
+  {
+    "id": "UNIT-02",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword throws UnauthorizedException if current password is wrong",
+    "status": "passed",
+    "ms": 165
+  },
+  {
+    "id": "UNIT-03",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword throws BadRequestException if new password matches existing password",
+    "status": "passed",
+    "ms": 167
+  },
+  {
+    "id": "UNIT-04",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword updates password and revokes other sessions successfully",
+    "status": "passed",
+    "ms": 225
+  },
+  {
+    "id": "UNIT-05",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword updateProfile throws UnauthorizedException if user is not found",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UNIT-06",
+    "file": "backend/src/auth/auth.service.spec.ts",
+    "scenario": "AuthService - changePassword updateProfile updates user display name and returns AuthUser",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-07",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController should be defined",
+    "status": "passed",
+    "ms": 62
+  },
+  {
+    "id": "UNIT-08",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController has ThrottlerGuard applied to register, login, and changePassword endpoints",
+    "status": "passed",
+    "ms": 4
+  },
+  {
+    "id": "UNIT-09",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController register registers user and sets refresh cookie",
+    "status": "passed",
+    "ms": 6
+  },
+  {
+    "id": "UNIT-10",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController login authenticates user and sets refresh cookie",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-11",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController changePassword delegates to authService.changePassword with userId, dto, and sessionId",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-12",
+    "file": "backend/src/auth/auth.controller.spec.ts",
+    "scenario": "AuthController updateProfile delegates to authService.updateProfile with userId and dto",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-13",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService checkDueTasks creates TASK_DUE_SOON notification for tasks due within window",
+    "status": "passed",
+    "ms": 52
+  },
+  {
+    "id": "UNIT-14",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService checkDueTasks falls back to createdById if assigneeId is null",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UNIT-15",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService checkDueTasks skips task if notification was already sent within 24 hours",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-16",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService checkDueTasks skips task if no recipient can be resolved",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-17",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService handleCron executes checkDueTasks successfully",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-18",
+    "file": "backend/src/notifications/task-due-scheduler.service.spec.ts",
+    "scenario": "TaskDueSchedulerService handleCron catches and logs errors without throwing",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-19",
+    "file": "backend/src/tasks/task.service.spec.ts",
+    "scenario": "TaskService list orders tasks by position asc and createdAt desc",
+    "status": "passed",
+    "ms": 54
+  },
+  {
+    "id": "UNIT-20",
+    "file": "backend/src/tasks/task.service.spec.ts",
+    "scenario": "TaskService create calculates next position when position is not specified",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UNIT-21",
+    "file": "backend/src/tasks/task.service.spec.ts",
+    "scenario": "TaskService create uses explicit position when provided",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-22",
+    "file": "backend/src/tasks/task.service.spec.ts",
+    "scenario": "TaskService update updates position and status",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-23",
+    "file": "backend/src/health/health.controller.spec.ts",
+    "scenario": "HealthController live trả về ok và không chạm DB",
+    "status": "passed",
+    "ms": 67
+  },
+  {
+    "id": "UNIT-24",
+    "file": "backend/src/health/health.controller.spec.ts",
+    "scenario": "HealthController ready trả về ok khi DB trả lời",
+    "status": "passed",
+    "ms": 6
+  },
+  {
+    "id": "UNIT-25",
+    "file": "backend/src/health/health.controller.spec.ts",
+    "scenario": "HealthController ready trả về 503 khi DB lỗi và không lộ chi tiết lỗi",
+    "status": "passed",
+    "ms": 9
+  },
+  {
+    "id": "UNIT-26",
+    "file": "backend/src/collaboration/s3-storage.service.spec.ts",
+    "scenario": "S3StorageService signs an upload for the browser-facing endpoint and caps its expiry at five minutes",
+    "status": "passed",
+    "ms": 74
+  },
+  {
+    "id": "UNIT-27",
+    "file": "backend/src/collaboration/s3-storage.service.spec.ts",
+    "scenario": "S3StorageService rejects a partial static credential configuration",
+    "status": "passed",
+    "ms": 4
+  },
+  {
+    "id": "UNIT-28",
+    "file": "backend/src/version/version.controller.spec.ts",
+    "scenario": "VersionController returns build metadata from configuration",
+    "status": "passed",
+    "ms": 51
+  },
+  {
+    "id": "UNIT-29",
+    "file": "backend/src/version/version.controller.spec.ts",
+    "scenario": "VersionController uses unknown when build metadata is unavailable",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-30",
+    "file": "backend/src/notifications/notification.controller.spec.ts",
+    "scenario": "NotificationController delegates listing notifications to service",
+    "status": "passed",
+    "ms": 63
+  },
+  {
+    "id": "UNIT-31",
+    "file": "backend/src/notifications/notification.controller.spec.ts",
+    "scenario": "NotificationController delegates markAsRead to service",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UNIT-32",
+    "file": "backend/src/notifications/notification.controller.spec.ts",
+    "scenario": "NotificationController delegates markAllAsRead to service",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-33",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService list returns notifications and unread count",
+    "status": "passed",
+    "ms": 52
+  },
+  {
+    "id": "UNIT-34",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService markAsRead throws NotFoundException if notification does not exist",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UNIT-35",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService markAsRead returns directly if already marked read",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-36",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService markAsRead updates isRead to true if unread",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-37",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService markAllAsRead updates all unread notifications for user",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "UNIT-38",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService createNotification does not create notification if actor is recipient",
+    "status": "passed",
+    "ms": 1
+  },
+  {
+    "id": "UNIT-39",
+    "file": "backend/src/notifications/notification.service.spec.ts",
+    "scenario": "NotificationService createNotification creates notification if actor is different",
+    "status": "passed",
+    "ms": 2
+  },
+  {
+    "id": "E2E-01",
+    "file": "backend/test/projects-tasks.e2e-spec.ts",
+    "scenario": "Projects and tasks (e2e) enforces project roles, project isolation, task hierarchy, archive, and soft-delete",
+    "status": "passed",
+    "ms": 717
+  },
+  {
+    "id": "E2E-02",
+    "file": "backend/test/projects-tasks.e2e-spec.ts",
+    "scenario": "Projects and tasks (e2e) returns project metrics including tasks by status, priority, overdue, and member breakdown",
+    "status": "passed",
+    "ms": 313
+  },
+  {
+    "id": "E2E-03",
+    "file": "backend/test/projects-tasks.e2e-spec.ts",
+    "scenario": "Projects and tasks (e2e) exports tasks as CSV with UTF-8 BOM, appropriate headers and handles permissions",
+    "status": "passed",
+    "ms": 285
+  },
+  {
+    "id": "E2E-04",
+    "file": "backend/test/collaboration.e2e-spec.ts",
+    "scenario": "Collaboration (e2e) enforces project roles for comments and attachment upload workflows",
+    "status": "passed",
+    "ms": 670
+  },
+  {
+    "id": "E2E-05",
+    "file": "backend/test/auth.e2e-spec.ts",
+    "scenario": "Authentication (e2e) registers a user, sets an HttpOnly refresh cookie, and authenticates access JWT",
+    "status": "passed",
+    "ms": 441
+  },
+  {
+    "id": "E2E-06",
+    "file": "backend/test/auth.e2e-spec.ts",
+    "scenario": "Authentication (e2e) rotates refresh tokens and revokes the session if an old token is replayed",
+    "status": "passed",
+    "ms": 87
+  },
+  {
+    "id": "E2E-07",
+    "file": "backend/test/auth.e2e-spec.ts",
+    "scenario": "Authentication (e2e) rejects passwords shorter than the registration minimum",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "E2E-08",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB hoạt động GET /health/live trả 200",
+    "status": "passed",
+    "ms": 14
+  },
+  {
+    "id": "E2E-09",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB hoạt động GET /health/ready trả 200 và database up",
+    "status": "passed",
+    "ms": 49
+  },
+  {
+    "id": "E2E-10",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB hoạt động GET /version trả về build metadata",
+    "status": "passed",
+    "ms": 4
+  },
+  {
+    "id": "E2E-11",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB hoạt động GET / không còn tồn tại (404)",
+    "status": "passed",
+    "ms": 4
+  },
+  {
+    "id": "E2E-12",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB không truy cập được GET /health/live vẫn trả 200",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "E2E-13",
+    "file": "backend/test/health.e2e-spec.ts",
+    "scenario": "Health (e2e) khi DB không truy cập được GET /health/ready trả 503, database down, không lộ chi tiết",
+    "status": "passed",
+    "ms": 3
+  },
+  {
+    "id": "UI-01",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest sends authenticated requests with credentials and parses JSON",
+    "status": "passed",
+    "ms": 6.51
+  },
+  {
+    "id": "UI-02",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest exposes backend validation errors instead of hiding them",
+    "status": "passed",
+    "ms": 1.62
+  },
+  {
+    "id": "UI-03",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest refreshes the access token after an authenticated request expires",
+    "status": "passed",
+    "ms": 1.31
+  },
+  {
+    "id": "UI-04",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest fetches project metrics successfully",
+    "status": "passed",
+    "ms": 0.73
+  },
+  {
+    "id": "UI-05",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest downloads task CSV export as a Blob",
+    "status": "passed",
+    "ms": 1.57
+  },
+  {
+    "id": "UI-06",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest fetches notifications list and unread count",
+    "status": "passed",
+    "ms": 0.5
+  },
+  {
+    "id": "UI-07",
+    "file": "frontend/src/api.test.ts",
+    "scenario": "apiRequest marks a notification as read and marks all as read",
+    "status": "passed",
+    "ms": 0.8
+  },
+  {
+    "id": "UI-08",
+    "file": "frontend/src/auth.test.tsx",
+    "scenario": "authentication screen displays backend login failures to the user",
+    "status": "passed",
+    "ms": 119.6
+  },
+  {
+    "id": "UI-09",
+    "file": "frontend/src/redesign.test.tsx",
+    "scenario": "TaskRow list component renders task row details properly",
+    "status": "passed",
+    "ms": 104.24
+  },
+  {
+    "id": "UI-10",
+    "file": "frontend/src/redesign.test.tsx",
+    "scenario": "MembersPanel component renders member roster and allows owner management actions",
+    "status": "passed",
+    "ms": 99.05
+  },
+  {
+    "id": "UI-11",
+    "file": "frontend/src/redesign.test.tsx",
+    "scenario": "DashboardPanel component fetches metrics and renders cards",
+    "status": "passed",
+    "ms": 44.09
+  },
+  {
+    "id": "UI-12",
+    "file": "frontend/src/pages/ProjectsPage.test.tsx",
+    "scenario": "shows only projects that match the selected archive view",
+    "status": "passed",
+    "ms": 228.51
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./node_modules/.cache/taskflow-seed",
+    "declaration": false,
+    "incremental": false
+  },
+  "include": ["prisma/seed.ts"]
+}

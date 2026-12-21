@@ -1,0 +1,173 @@
+[
+  {
+    "id": "API-01",
+    "name": "Chặn khách chưa đăng nhập",
+    "role": "guest",
+    "method": "GET",
+    "path": "/projects",
+    "code": 401,
+    "expected": 401
+  },
+  {
+    "id": "API-02",
+    "name": "Đăng nhập owner",
+    "role": "owner",
+    "method": "POST",
+    "path": "/auth/login",
+    "code": 200,
+    "expected": "owner@example.test",
+    "body": {
+      "email": "owner@example.test",
+      "password": "{{demoPassword}}"
+    }
+  },
+  {
+    "id": "API-03",
+    "name": "Đăng nhập member",
+    "role": "member",
+    "method": "POST",
+    "path": "/auth/login",
+    "code": 200,
+    "expected": "member@example.test",
+    "body": {
+      "email": "member@example.test",
+      "password": "{{demoPassword}}"
+    }
+  },
+  {
+    "id": "API-04",
+    "name": "Đăng nhập viewer",
+    "role": "viewer",
+    "method": "POST",
+    "path": "/auth/login",
+    "code": 200,
+    "expected": "viewer@example.test",
+    "body": {
+      "email": "viewer@example.test",
+      "password": "{{demoPassword}}"
+    }
+  },
+  {
+    "id": "API-05",
+    "name": "Ẩn dự án lưu trữ",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects",
+    "code": 200,
+    "expected": 9
+  },
+  {
+    "id": "API-06",
+    "name": "Hiện dự án lưu trữ",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects?includeArchived=true",
+    "code": 200,
+    "expected": 10
+  },
+  {
+    "id": "API-07",
+    "name": "Ba vai trò trong dự án",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/members",
+    "code": 200,
+    "expected": {
+      "OWNER": 1,
+      "MEMBER": 6,
+      "VIEWER": 1
+    }
+  },
+  {
+    "id": "API-08",
+    "name": "Từ chối đổi tên bởi thành viên",
+    "role": "member",
+    "method": "PATCH",
+    "path": "/projects/03000000-0000-4000-8000-000000020001",
+    "code": 403,
+    "expected": 403,
+    "body": {
+      "name": "Cổng sinh viên"
+    }
+  },
+  {
+    "id": "API-09",
+    "name": "Từ chối tạo việc bởi người xem",
+    "role": "viewer",
+    "method": "POST",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks",
+    "code": 403,
+    "expected": 403,
+    "body": {
+      "title": "Không đủ quyền"
+    }
+  },
+  {
+    "id": "API-10",
+    "name": "Ẩn công việc xóa mềm",
+    "role": "member",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks",
+    "code": 200,
+    "expected": 29
+  },
+  {
+    "id": "API-11",
+    "name": "Lọc việc hoàn thành",
+    "role": "viewer",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks?status=DONE",
+    "code": 200,
+    "expected": 7
+  },
+  {
+    "id": "API-12",
+    "name": "Từ chối trạng thái sai",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks?status=BAD",
+    "code": 400,
+    "expected": 400
+  },
+  {
+    "id": "API-13",
+    "name": "Đối chiếu thống kê",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/metrics",
+    "code": 200,
+    "expected": {
+      "tasks": 29,
+      "members": 8,
+      "comments": 50,
+      "attachments": 3
+    }
+  },
+  {
+    "id": "API-14",
+    "name": "Đọc bình luận",
+    "role": "member",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks/03000000-0000-4000-8000-000000030001/comments",
+    "code": 200,
+    "expected": 2
+  },
+  {
+    "id": "API-15",
+    "name": "So khớp nội dung tệp",
+    "role": "viewer",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks/03000000-0000-4000-8000-000000030001/attachments/03000000-0000-4000-8000-000000060001/download",
+    "code": 200,
+    "expected": true
+  },
+  {
+    "id": "API-16",
+    "name": "Xuất CSV đúng số dòng dữ liệu",
+    "role": "owner",
+    "method": "GET",
+    "path": "/projects/03000000-0000-4000-8000-000000020001/tasks/export",
+    "code": 200,
+    "expected": 29
+  }
+]

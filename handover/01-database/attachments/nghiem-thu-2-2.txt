@@ -1,0 +1,5 @@
+Lịch phòng học
+Thiết kế giao diện • tra cứu
+Tiêu chí nghiệm thu
+- Đúng phạm vi phân quyền
+- Có minh chứng kiểm thử
