@@ -16,6 +16,8 @@ docs/
 ├── README.md                      # [Mục lục trung tâm]
 ├── overview/                      # [Tổng quan sản phẩm & Yêu cầu]
 ├── architecture/                  # [Thiết kế kiến trúc, DB & An toàn thông tin]
+├── database/                      # [Thiết kế chi tiết, khôi phục và sinh dữ liệu mẫu]
+├── testing/                       # [Kịch bản, dữ liệu vào ra và kết quả kiểm thử]
 ├── modules/                       # [Đặc tả kỹ thuật từng module nghiệp vụ]
 ├── api/                           # [Đặc tả REST API endpoints & DTOs]
 ├── development/                   # [Hướng dẫn chạy local & Quy chuẩn kiểm thử]
@@ -50,6 +52,12 @@ docs/
 - [**Hướng dẫn Môi trường Local**](development/local-setup.md): Khởi chạy Docker Compose (PostgreSQL, SeaweedFS, MailHog), Prisma migrations và Vite dev proxy.
 - [**Quy chuẩn Kiểm thử & Code Quality**](development/testing-guide.md): Kiểm thử Jest unit/e2e backend, Vitest frontend, Oxlint và TypeScript typecheck.
 - [**Quy ước Lập trình & Checklists**](development/conventions.md): Quy ước TypeScript strict, validation DTO, checklist thêm tính năng mới và checklist PR có migration (mô hình Expand/Contract).
+
+#### Dữ liệu và kết quả thực nghiệm
+
+- [Khôi phục dữ liệu và chạy demo](database/Huong-dan.md) · [Sinh dữ liệu mẫu](database/Sinh-du-lieu.md)
+- [Thiết kế PostgreSQL và ERD](database/Thiet-ke-CSDL.md) · [Bản sao CSDL](../database/README.md)
+- [Báo cáo kiểm thử](testing/Bao-cao.md) · [Bảng kết quả và biểu đồ](testing/Ket-qua.md)
 
 ### 2.6. Vận hành & Hạ tầng (`operations/`)
 - [**Quy trình Triển khai Production**](operations/deployment.md): Phát hành backend và frontend qua GitHub Actions, AWS Systems Manager và Caddy, kèm các bước kiểm tra và khôi phục.

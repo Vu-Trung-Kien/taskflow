@@ -185,7 +185,7 @@ await test(
     return (
       await readFile(
         new URL(
-          '../01-database/attachments/nghiem-thu-1-1.txt',
+          '../database/attachments/nghiem-thu-1-1.txt',
           import.meta.url,
         ),
       )

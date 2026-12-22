@@ -37,7 +37,7 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 
-# Private credentials and local evidence from the handover kit
-/handover/access.private
-/handover/results/
+# Private credentials and local evidence from the local demo
+access.private
+/results/
 /TaskFlow-03*.zip
