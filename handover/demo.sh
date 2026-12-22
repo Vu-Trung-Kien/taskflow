@@ -1,7 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/tools/env.sh"
-cd "$src/backend"
+# Database diagnostics, start/stop and the HTTP checks also work outside a checkout.
+case "${1:-help}" in
+  install|seed|restore|api|ui)
+    if [[ -n "${TASKFLOW_SRC:-}" ]]; then
+      src="$TASKFLOW_SRC"
+    elif [[ -f "$root/../backend/prisma/seed.ts" ]]; then
+      src="$root/.."
+    else
+      src="$root/../taskflow"
+    fi
+    if [[ ! -f "$src/backend/prisma/seed.ts" || ! -f "$src/backend/prisma/schema.prisma" ||
+          ! -f "$src/backend/package.json" || ! -f "$src/frontend/package.json" ]]; then
+      echo 'Không tìm thấy mã nguồn TaskFlow. Đặt thư mục taskflow cạnh phần 03 hoặc đặt TASKFLOW_SRC trỏ đến gốc dự án. Xem 03-seed/README.md.' >&2
+      exit 1
+    fi
+    src=$(cd "$src" && pwd)
+    cd "$src/backend"
+    ;;
+esac
 verify() {
   local rows
   rows=$(db -A -F, -t < "$root/verify.sql")

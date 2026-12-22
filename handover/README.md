@@ -2,11 +2,33 @@
 
 Bộ thực hành dành cho PostgreSQL 16 và SeaweedFS. Bản nộp dùng 100% dữ liệu giả lập tiếng Việt. Dự án không thu thập bộ dữ liệu bên ngoài. Hai cách dựng dữ liệu bên dưới dùng chung cấu trúc của sáu migration trong mã nguồn.
 
-## 1. Bắt đầu
+## 1. Chuẩn bị phần 03 và mã nguồn riêng
 
-Dùng Linux, macOS hoặc WSL với Bash, Node.js 24, npm, Docker Compose v2, OpenSSL, gzip và kết nối tải gói npm cùng hai image Docker. Chạy từ thư mục chứa `demo.sh`. Trong Git, thư mục này là `handover/`. Trong ZIP, mã nguồn nằm ở `03-source/`. Giữ nguyên cấu trúc sau khi giải nén.
+Có thể đọc thiết kế, dữ liệu và kết quả kiểm thử ngay trong phần 03. Để chạy ứng dụng, khôi phục tệp hoặc sinh dữ liệu, cần bản mã nguồn chính đã bàn giao riêng. Trong ZIP, xem liên kết đến đúng phiên bản ở cuối `03-seed/README.md`.
 
-Nếu được cấp **access.private**, đặt tệp cạnh `demo.sh` trước lệnh đầu tiên. Nếu thiếu tệp, chương trình tạo mật khẩu mới. Chỉ dùng trên máy thực hành. Không đưa tệp này hoặc `.env` lên Git, Drive công khai hay vào ZIP. Không dùng tài khoản AWS.
+**Nếu dùng Git**, mở terminal trong thư mục `handover/` của dự án. Script tự nhận ra mã nguồn ở thư mục cha.
+
+**Nếu dùng ZIP**, giải nén và đặt hai thư mục cạnh nhau như sau. Mở terminal trong thư mục chứa `demo.sh`.
+
+```text
+Ban-giao/
+├── taskflow/                  (mã nguồn chính)
+│   ├── backend/
+│   └── frontend/
+└── 03 - Dataset và dữ liệu/   (nội dung giải nén)
+    ├── 03-seed/
+    └── demo.sh
+```
+
+Nếu thư mục mã nguồn có tên khác hoặc nằm ở vị trí khác, chạy lệnh sau trong mỗi terminal, thay đường dẫn ví dụ bằng thư mục chứa cả backend và frontend.
+
+```bash
+export TASKFLOW_SRC="/duong/dan/toi/taskflow"
+```
+
+Dùng Linux, macOS hoặc WSL với Bash, Node.js 24, npm, Docker Compose v2, OpenSSL, gzip và kết nối tải gói npm cùng hai image Docker.
+
+Nếu được cấp **access.private**, đặt tệp cạnh `demo.sh` trước lệnh đầu tiên. Khi chưa có `.env` và thiếu tệp này, chương trình tạo mật khẩu mới. Chỉ dùng trên máy thực hành. Không đưa tệp này hoặc `.env` lên Git, Drive công khai hay vào ZIP. Không dùng tài khoản AWS.
 
 ```bash
 bash demo.sh install
@@ -14,7 +36,7 @@ bash demo.sh restore
 bash demo.sh verify
 ```
 
-Lệnh install cài đúng hai lockfile, tạo Prisma Client 7 và build NestJS. Lệnh restore tạo hai dịch vụ riêng, nạp toàn bộ SQL vào CSDL trống, đổi mật khẩu tài khoản mẫu theo cấu hình cục bộ và ghi lại 30 đối tượng S3. Mỗi tệp được đọc lại và đối chiếu từng byte. Lệnh verify in 11 dòng theo thứ tự chỉ tiêu, kỳ vọng, thực tế, kết quả. Tất cả phải kết thúc bằng `t` trước khi thay đổi dữ liệu.
+Lệnh install dùng hai lockfile trong thư mục mã nguồn chính để cài phụ thuộc, tạo Prisma Client 7 và build NestJS. Lệnh restore tạo hai dịch vụ riêng, nạp toàn bộ SQL vào CSDL trống, đổi mật khẩu tài khoản mẫu theo cấu hình cục bộ và ghi lại 30 đối tượng S3. Mỗi tệp được đọc lại và đối chiếu từng byte. Lệnh verify in 11 dòng theo thứ tự chỉ tiêu, kỳ vọng, thực tế, kết quả. Tất cả phải kết thúc bằng `t` trước khi thay đổi dữ liệu.
 
 **Muốn tự sinh dữ liệu từ đầu?** Sau install, chọn `bash demo.sh seed` thay cho restore trên CSDL trống. Lệnh này nạp chỉ cấu trúc và lịch sử migration từ `schema.sql.gz`, sau đó chạy `npm run db:seed` trong backend. Mã ở `backend/prisma/seed.ts`, cấu hình biên dịch ở `backend/tsconfig.seed.json`. Mã dùng Prisma, Argon2 và AWS SDK trỏ tới SeaweedFS cục bộ. UUID ổn định giữ các liên kết. Toàn bộ bản ghi được tạo trong một giao dịch. Chạy lại seed trên bộ mẫu giữ các hàng hiện có và ghi lại 30 tệp mẫu. Không dùng seed để hoàn tác sửa đổi.
 
@@ -41,7 +63,7 @@ Mở hai terminal ở thư mục này. Chạy `bash demo.sh api` ở terminal th
 |---|---|
 | 01-database | taskflow.sql.gz chứa cấu trúc, dữ liệu, chỉ mục, ràng buộc và lịch sử migration. schema.sql.gz dành cho sinh mới. attachments chứa bản gốc của 30 tệp mẫu. |
 | 02-design | Thiết kế PDF, ERD và mô tả chín bảng nghiệp vụ. Bảng kỹ thuật _prisma_migrations theo dõi sáu migration. |
-| 03-source | Bản sao backend và frontend trong ZIP, bao gồm mã sinh, migration, kiểm thử, cấu hình và lockfile. Khi dùng repo, hai thư mục nằm ở gốc. |
+| 03-seed | Trong ZIP có seed.ts, schema.prisma và README.md. Script chạy mã trong dự án chính, dùng phụ thuộc và cấu hình của dự án đó. |
 | 04-tests | Báo cáo, bảng tính, kết quả SQL, input/output API, CSV, Postman và kết quả Jest/Vitest. |
 | tools và tệp gốc | demo.sh, compose.yaml, verify.sql, tools/env.sh và tools/check.mjs dùng để dựng và đánh giá. |
 

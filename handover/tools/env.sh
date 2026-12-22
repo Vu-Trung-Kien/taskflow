@@ -1,7 +1,5 @@
 # Source from Bash. Keep all generated credentials outside version control.
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-src="$root/03-source"
-if [[ ! -d "$src/backend" ]]; then src="$(dirname "$root")"; fi
 if [[ ! -f "$root/.env" ]]; then
   (umask 077; set -C
     admin=$(openssl rand -hex 20)

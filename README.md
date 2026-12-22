@@ -101,4 +101,4 @@ Kiểm tra công khai sau khi phát hành:
 
 Xem [hướng dẫn phần 03](handover/README.md) để dựng bản demo riêng, khôi phục PostgreSQL, sinh dữ liệu mẫu và đối chiếu kết quả kiểm thử.
 
-Để đóng gói phần 03 từ phiên bản đã commit, chạy `python3 handover/tools/package.py TaskFlow-03.zip` ở gốc repo (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP gồm mã nguồn, dữ liệu và SHA256SUMS. Mật khẩu demo được tạo riêng khi khởi tạo.
+Để đóng gói phần 03 từ phiên bản đã commit, chạy `python3 handover/tools/package.py TaskFlow-03.zip` ở gốc repo (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP gồm dữ liệu, thiết kế, minh chứng kiểm thử, hai tệp sinh dữ liệu trong `03-seed/`, công cụ và SHA256SUMS. Bàn giao mã nguồn ứng dụng riêng. Đặt thư mục `taskflow` cạnh phần 03 hoặc đặt `TASKFLOW_SRC` trỏ tới gốc dự án. Mật khẩu demo được tạo riêng khi khởi tạo.
