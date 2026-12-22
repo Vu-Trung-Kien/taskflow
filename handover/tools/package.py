@@ -14,7 +14,7 @@ seed_files = {
 }
 handover = [
     '01-database', '02-design', '03-seed/README.md', '04-tests',
-    'README.md', 'Huong-dan.pdf', 'compose.yaml', 'demo.sh', 'verify.sql',
+    'README.md', 'Huong-dan.md', 'compose.yaml', 'demo.sh', 'verify.sql',
     'tools/check.mjs', 'tools/env.sh',
 ]
 
@@ -32,6 +32,8 @@ for entry in filter(None, entries):
     mode, kind, oid = info.split()
     if kind != 'blob' or mode not in ('100644', '100755'):
         raise ValueError(name)
+    if Path(name).suffix.lower() in {'.xlsx', '.xls', '.pdf'}:
+        raise ValueError(f'Convert handover documents to Markdown before packaging: {name}')
     if Path(name).name.startswith('.env') or name.endswith(('.private', '.pem', '.key')):
         raise ValueError(name)
     target = seed_files.get(name, name.removeprefix('handover/'))

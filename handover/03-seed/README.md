@@ -23,4 +23,4 @@ Lệnh seed nạp cấu trúc từ `01-database/schema.sql.gz`, chạy `npm run 
 
 ## Khôi phục bản dùng để kiểm thử
 
-Nếu muốn đối chiếu đúng thời điểm của dữ liệu trong báo cáo, dùng `bash demo.sh restore` thay cho lệnh seed trên CSDL trống. Xem [hướng dẫn chung](../README.md) để chạy ứng dụng và kiểm tra API.
+Nếu muốn đối chiếu đúng thời điểm của dữ liệu trong báo cáo, dùng `bash demo.sh restore` thay cho lệnh seed trên CSDL trống. Xem [hướng dẫn chung](../Huong-dan.md) để chạy ứng dụng và kiểm tra API.
