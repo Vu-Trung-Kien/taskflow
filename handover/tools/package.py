@@ -13,7 +13,8 @@ seed_files = {
     'backend/prisma/schema.prisma': '03-seed/schema.prisma',
 }
 handover = [
-    '01-database', '02-design', '03-seed/README.md', '04-tests',
+    '01-database/taskflow.sql', '01-database/attachments',
+    '02-design', '03-seed/README.md', '04-tests',
     'README.md', 'Huong-dan.md', 'compose.yaml', 'demo.sh', 'verify.sql',
     'tools/check.mjs', 'tools/env.sh',
 ]

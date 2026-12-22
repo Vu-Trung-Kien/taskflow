@@ -5,7 +5,7 @@ Bộ bàn giao gồm dữ liệu mô phỏng, thiết kế PostgreSQL, mã sinh 
 | Tài liệu | Nội dung |
 |---|---|
 | [Hướng dẫn](Huong-dan.md) | Chuẩn bị mã nguồn, khôi phục dữ liệu, đăng nhập và chạy thử |
-| [Cơ sở dữ liệu](01-database/) | Bản sao SQL, cấu trúc trống và 30 tệp mẫu |
+| [Cơ sở dữ liệu](01-database/) | [taskflow.sql](01-database/taskflow.sql) chứa cấu trúc và 1.150 bản ghi mẫu. Thư mục [attachments](01-database/attachments/) chứa 30 tệp đính kèm. |
 | [Thiết kế cơ sở dữ liệu](02-design/Thiet-ke-CSDL.md) | Sơ đồ ERD, từ điển cột, khóa và chỉ mục của chín bảng |
 | [Sinh dữ liệu](03-seed/README.md) | Vị trí mã sinh, cách tạo mới và đối chiếu bộ mẫu |
 | [Báo cáo thử nghiệm](04-tests/Bao-cao.md) | Phương pháp, nhận xét, giới hạn và hướng dẫn tái hiện |

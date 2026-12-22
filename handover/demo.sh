@@ -40,13 +40,23 @@ case "${1:-help}" in
     compose up -d --wait
     [[ "$(db -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" == 0 ]] ||
       { echo 'Chỉ khôi phục trên CSDL trống.' >&2; exit 1; }
-    gzip -dc "$root/01-database/taskflow.sql.gz" | db -q --single-transaction
+    db -q --single-transaction < "$root/01-database/taskflow.sql"
     npm run db:seed -- --restore
     verify ;;
   seed)
     compose up -d --wait
     if [[ "$(db -Atc "SELECT to_regclass('public.users') IS NULL")" == t ]]; then
-      gzip -dc "$root/01-database/schema.sql.gz" | db -q --single-transaction
+      # Keep DDL and Prisma's migration history. The seed creates all application rows.
+      schema=$(awk '
+        /^COPY / { skip = ($2 != "public._prisma_migrations"); if (skip) blocks++ }
+        !skip { print }
+        /^\\\.$/ { skip = 0 }
+        END { if (skip || blocks != 9) exit 1 }
+      ' "$root/01-database/taskflow.sql") || {
+        echo 'Cần bản pg_dump dạng COPY của 9 bảng nghiệp vụ.' >&2
+        exit 1
+      }
+      db -q --single-transaction <<< "$schema"
     fi
     npm run db:seed
     verify ;;

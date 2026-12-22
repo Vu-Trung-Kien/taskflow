@@ -99,6 +99,8 @@ Kiểm tra công khai sau khi phát hành:
 
 ## Bộ bàn giao dữ liệu
 
+Bản sao [taskflow.sql](handover/01-database/taskflow.sql) chứa cả cấu trúc PostgreSQL và 1.150 bản ghi mẫu. Nội dung 30 tệp đính kèm nằm trong [attachments/](handover/01-database/attachments/).
+
 Xem [hướng dẫn phần 03](handover/README.md) để dựng bản demo riêng, khôi phục PostgreSQL, sinh dữ liệu mẫu và đối chiếu kết quả kiểm thử.
 
 Để đóng gói phần 03 từ phiên bản đã commit, chạy `python3 handover/tools/package.py TaskFlow-03.zip` ở gốc repo (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP gồm dữ liệu, thiết kế, minh chứng kiểm thử, hai tệp sinh dữ liệu trong `03-seed/`, công cụ và SHA256SUMS. Bàn giao mã nguồn ứng dụng riêng. Đặt thư mục `taskflow` cạnh phần 03 hoặc đặt `TASKFLOW_SRC` trỏ tới gốc dự án. Mật khẩu demo được tạo riêng khi khởi tạo.

@@ -19,7 +19,7 @@ bash demo.sh seed
 bash demo.sh verify
 ```
 
-Lệnh seed nạp cấu trúc từ `01-database/schema.sql.gz`, chạy `npm run db:seed` trong backend rồi kiểm tra dữ liệu. Kết quả gồm 30 tài khoản, 10 dự án, 80 quan hệ thành viên, 300 công việc (100 việc con), 500 bình luận, 30 tệp và 200 thông báo giao việc. Chạy lại trên bộ mẫu giữ các hàng cũ và ghi lại tệp đính kèm.
+Trên CSDL trống, `demo.sh seed` lấy cấu trúc và lịch sử migration từ [taskflow.sql](../01-database/taskflow.sql), bỏ qua các khối `COPY` của chín bảng nghiệp vụ. Sau đó script chạy `npm run db:seed` trong backend rồi kiểm tra dữ liệu. Kết quả gồm 30 tài khoản, 10 dự án, 80 quan hệ thành viên, 300 công việc (100 việc con), 500 bình luận, 30 tệp và 200 thông báo giao việc. Chạy lại trên bộ mẫu giữ các hàng cũ và ghi lại tệp đính kèm.
 
 ## Khôi phục bản dùng để kiểm thử
 

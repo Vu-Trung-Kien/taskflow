@@ -26,7 +26,7 @@ Nếu thư mục mã nguồn có tên khác hoặc nằm ở vị trí khác, ch
 export TASKFLOW_SRC="/duong/dan/toi/taskflow"
 ```
 
-Dùng Linux, macOS hoặc WSL với Bash, Node.js 24, npm, Docker Compose v2, OpenSSL, gzip và kết nối tải gói npm cùng hai image Docker.
+Dùng Linux, macOS hoặc WSL với Bash, Node.js 24, npm, Docker Compose v2, OpenSSL, awk và kết nối tải gói npm cùng hai image Docker.
 
 Nếu được cấp **access.private**, đặt tệp cạnh `demo.sh` trước lệnh đầu tiên. Khi chưa có `.env` và thiếu tệp này, chương trình tạo mật khẩu mới. Chỉ dùng trên máy thực hành. Không đưa tệp này hoặc `.env` lên Git, Drive công khai hay vào ZIP. Không dùng tài khoản AWS.
 
@@ -38,7 +38,16 @@ bash demo.sh verify
 
 Lệnh install dùng hai lockfile trong thư mục mã nguồn chính để cài phụ thuộc, tạo Prisma Client 7 và build NestJS. Lệnh restore tạo hai dịch vụ riêng, nạp toàn bộ SQL vào CSDL trống, đổi mật khẩu tài khoản mẫu theo cấu hình cục bộ và ghi lại 30 đối tượng S3. Mỗi tệp được đọc lại và đối chiếu từng byte. Lệnh verify in 11 dòng theo thứ tự chỉ tiêu, kỳ vọng, thực tế, kết quả. Tất cả phải kết thúc bằng `t` trước khi thay đổi dữ liệu.
 
-**Muốn tự sinh dữ liệu từ đầu?** Sau install, chọn `bash demo.sh seed` thay cho restore trên CSDL trống. Lệnh này nạp chỉ cấu trúc và lịch sử migration từ `schema.sql.gz`, sau đó chạy `npm run db:seed` trong backend. Mã ở `backend/prisma/seed.ts`, cấu hình biên dịch ở `backend/tsconfig.seed.json`. Mã dùng Prisma, Argon2 và AWS SDK trỏ tới SeaweedFS cục bộ. UUID ổn định giữ các liên kết. Toàn bộ bản ghi được tạo trong một giao dịch. Chạy lại seed trên bộ mẫu giữ các hàng hiện có và ghi lại 30 tệp mẫu. Không dùng seed để hoàn tác sửa đổi.
+**Nếu chỉ cần khôi phục PostgreSQL**, dùng `psql` của PostgreSQL 16 đã cập nhật trên một CSDL trống. Từ thư mục phần 03, thay tên tài khoản và CSDL trong ví dụ bằng thông tin trên máy của bạn.
+
+```bash
+psql -X -v ON_ERROR_STOP=1 --single-transaction -U taskflow -d taskflow_demo -f 01-database/taskflow.sql
+psql -X -v ON_ERROR_STOP=1 -U taskflow -d taskflow_demo -f verify.sql
+```
+
+Dữ liệu nằm ngay sau các dòng `COPY ... FROM stdin` trong bản sao. Không cần chạy seed để có 1.150 bản ghi. Nếu cần đăng nhập và tải tệp qua ứng dụng, hãy chọn `bash demo.sh restore` ngay từ đầu để thiết lập cả mật khẩu và kho tệp.
+
+**Muốn tự sinh dữ liệu từ đầu?** Sau install, chọn `bash demo.sh seed` thay cho restore trên CSDL trống. Lệnh này chỉ nạp cấu trúc và lịch sử migration từ cùng tệp `taskflow.sql`, sau đó chạy `npm run db:seed` trong backend. Mã ở `backend/prisma/seed.ts`, cấu hình biên dịch ở `backend/tsconfig.seed.json`. Mã dùng Prisma, Argon2 và AWS SDK trỏ tới SeaweedFS cục bộ. UUID ổn định giữ các liên kết. Toàn bộ bản ghi được tạo trong một giao dịch. Chạy lại seed trên bộ mẫu giữ các hàng hiện có và ghi lại 30 tệp mẫu. Không dùng seed để hoàn tác sửa đổi.
 
 Để thử cả hai cách, dừng dịch vụ và chạy `bash demo.sh stop`, sau đó đặt `export COMPOSE_PROJECT_NAME=taskflow03second` trong terminal trước khi chạy cách còn lại. Docker sẽ dùng bộ volume khác. Giữ cùng tên project khi thao tác với bộ volume đã chọn. Không cần xóa dữ liệu cũ.
 
@@ -61,7 +70,7 @@ Mở hai terminal ở thư mục này. Chạy `bash demo.sh api` ở terminal th
 
 | Thư mục | Nội dung |
 |---|---|
-| 01-database | taskflow.sql.gz chứa cấu trúc, dữ liệu, chỉ mục, ràng buộc và lịch sử migration. schema.sql.gz dành cho sinh mới. attachments chứa bản gốc của 30 tệp mẫu. |
+| 01-database | [taskflow.sql](01-database/taskflow.sql) chứa cấu trúc, chỉ mục, ràng buộc, 1.150 bản ghi mẫu và 6 bản ghi lịch sử migration. [attachments/](01-database/attachments/) chứa nội dung của 30 tệp đính kèm. |
 | 02-design | [Thiết kế CSDL](02-design/Thiet-ke-CSDL.md), ERD và mô tả chín bảng nghiệp vụ. Bảng kỹ thuật `_prisma_migrations` theo dõi sáu migration. |
 | 03-seed | Trong ZIP có seed.ts, schema.prisma và README.md. Script chạy mã trong dự án chính, dùng phụ thuộc và cấu hình của dự án đó. |
 | 04-tests | [Báo cáo](04-tests/Bao-cao.md), [bảng kết quả và biểu đồ](04-tests/Ket-qua.md), dữ liệu SQL, JSON, CSV và Postman. |
@@ -71,4 +80,4 @@ Chọn **Cổng sinh viên** để đối chiếu. Chủ sở hữu xem thành v
 
 Bản phục hồi giữ ngày của lần xuất. Khi sinh mới, hạn được tính từ thời điểm chạy, từ 8 ngày trước đến 21 ngày sau. Số việc trễ hạn và sắp đến hạn có thể thay đổi. Các phiên và refresh token chỉ được tạo khi đăng nhập. Bản sao không chứa tài khoản quản trị cấp cụm, mật khẩu rõ hay phiên đang hoạt động. Docker tạo quản trị viên riêng khi cấp volume mới.
 
-Các tệp dữ liệu và báo cáo là ảnh chụp của lần nghiệm thu. Để cập nhật sau khi sửa schema, tạo CSDL demo mới, áp dụng migration hiện hành, chạy seed rồi xuất lại hai bản SQL bằng pg_dump trước khi đăng nhập. Không xuất CSDL sản xuất.
+Các tệp dữ liệu và báo cáo là ảnh chụp của lần nghiệm thu. Để cập nhật sau khi sửa schema, tạo CSDL demo mới, áp dụng migration hiện hành, chạy seed rồi xuất lại `01-database/taskflow.sql` bằng `pg_dump --format=plain --no-owner --no-privileges` (giữ định dạng `COPY` mặc định) trước khi đăng nhập. Không xuất CSDL sản xuất.
