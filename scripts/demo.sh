@@ -1,24 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/demo-env.sh"
-# Database diagnostics, start/stop and the HTTP checks also work outside a checkout.
 case "${1:-help}" in
-  install|seed|restore|api|ui)
-    if [[ -n "${TASKFLOW_SRC:-}" ]]; then
-      src="$TASKFLOW_SRC"
-    elif [[ -f "$root/backend/package.json" ]]; then
-      src="$root"
-    else
-      src="$root/../taskflow"
-    fi
-    if [[ ! -f "$src/backend/prisma/seed.ts" || ! -f "$src/backend/prisma/schema.prisma" ||
-          ! -f "$src/backend/package.json" || ! -f "$src/frontend/package.json" ]]; then
-      echo 'Không tìm thấy mã nguồn TaskFlow. Đặt thư mục taskflow cạnh phần 03 hoặc đặt TASKFLOW_SRC trỏ đến gốc dự án. Xem docs/database/Sinh-du-lieu.md.' >&2
-      exit 1
-    fi
-    src=$(cd "$src" && pwd)
-    cd "$src/backend"
-    ;;
+  install|seed|restore|api) cd "$root/backend" ;;
+  ui) cd "$root/frontend" ;;
 esac
 verify() {
   local rows
@@ -33,7 +18,7 @@ case "${1:-help}" in
     # Client generation uses Prisma's bundled WASM, even without binaries.prisma.sh.
     PRISMA_SCHEMA_ENGINE_BINARY="$PWD/node_modules/prisma/build/schema_engine_bg.wasm" npm run db:generate -- --config prisma7.config.ts
     npm run build
-    (cd "$src/frontend" && npm ci --no-audit --no-fund)
+    (cd "$root/frontend" && npm ci --no-audit --no-fund)
     ;;
   up) compose up -d --wait ;;
   restore)
@@ -63,7 +48,7 @@ case "${1:-help}" in
   verify) verify ;;
   check) node "$root/scripts/check.mjs" "$root/results" ;;
   api) exec npm run start:prod ;;
-  ui) cd "$src/frontend"; exec npm run dev -- --host 127.0.0.1 --strictPort ;;
+  ui) exec npm run dev -- --host 127.0.0.1 --strictPort ;;
   stop) compose stop ;;
   *) echo 'bash scripts/demo.sh install|restore|up|seed|verify|check|api|ui|stop'; exit 2 ;;
 esac

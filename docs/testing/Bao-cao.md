@@ -2,7 +2,7 @@
 
 ## Phạm vi và phương pháp
 
-Đánh giá khả năng tái tạo dữ liệu, kiểm soát quyền và tính nhất quán giữa PostgreSQL, API và tệp xuất. Môi trường Linux dùng Node.js 24, PostgreSQL 16, Prisma 7, SeaweedFS và Vite. Phần mềm gốc tại commit 41b15a4, kèm mã sinh dữ liệu trong gói này. Toàn bộ dữ liệu là giả lập.
+Đánh giá khả năng tái tạo dữ liệu, kiểm soát quyền và tính nhất quán giữa PostgreSQL, API và tệp xuất. Môi trường Linux dùng Node.js 24, PostgreSQL 16, Prisma 7, SeaweedFS và Vite. Kết quả đã lưu được đo trên mã nguồn phiên bản 41b15a4 kèm bộ sinh dữ liệu mẫu. Toàn bộ dữ liệu là giả lập.
 
 | Nhóm | Đạt | Lỗi | Bỏ qua |
 |---|---:|---:|---:|
@@ -28,7 +28,7 @@ Bảng [16 kịch bản API](Ket-qua.md#api) ghi mã HTTP, kỳ vọng và giá 
 
 ## Minh chứng và tái hiện
 
-[input.json](data/input.json) lưu phương thức, đường dẫn, vai trò, body và kỳ vọng. [output.json](data/output.json) lưu mã HTTP, giá trị đối chiếu và thời gian. Ghép hai tệp theo id. [tasks.csv](data/tasks.csv) là tệp xuất thực của API-16. Không lưu mật khẩu, cookie, token hoặc URL ký trước. Chạy lại bằng lệnh `bash scripts/demo.sh check` trong [hướng dẫn](../database/Huong-dan.md). Có thể chạy [bộ yêu cầu Postman](data/TaskFlow.postman_collection.json) theo thứ tự.
+[input.json](data/input.json) lưu phương thức, đường dẫn, vai trò, body và kỳ vọng. [output.json](data/output.json) lưu mã HTTP, giá trị đối chiếu và thời gian. Ghép hai tệp theo id. [tasks.csv](data/tasks.csv) là tệp xuất thực của API-16. Không lưu mật khẩu, cookie, token hoặc URL ký trước. Sau khi khởi động API và giao diện theo [hướng dẫn](../database/Huong-dan.md), chạy `bash scripts/demo.sh check` tại gốc dự án. Có thể chạy [bộ yêu cầu Postman](data/TaskFlow.postman_collection.json) theo thứ tự.
 
 [automated.json](data/automated.json) lưu tên ca, tệp nguồn, thời gian và trạng thái của Jest/Vitest. Mở tệp nguồn tương ứng trong backend hoặc frontend để xem đầu vào, mock và phép so sánh gốc. Thời gian trong bảng kết quả là mili giây. Chạy lại sau khi install bằng các lệnh sau.
 
