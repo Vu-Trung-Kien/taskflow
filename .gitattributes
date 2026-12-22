@@ -1,3 +1,3 @@
-handover/04-tests/tasks.csv -text whitespace=cr-at-eol
-handover/01-database/taskflow.sql text eol=lf
-handover/**/*.sh text eol=lf
+docs/testing/data/tasks.csv -text whitespace=cr-at-eol
+database/taskflow.sql text eol=lf
+scripts/*.sh text eol=lf

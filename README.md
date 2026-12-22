@@ -97,10 +97,13 @@ Kiểm tra công khai sau khi phát hành:
 - [Kiến trúc bảo mật](docs/architecture/security.md)
 - [Các mốc đã hoàn thành](docs/project/roadmap.md)
 
-## Bộ bàn giao dữ liệu
+## Dữ liệu mẫu và kiểm thử
 
-Bản sao [taskflow.sql](handover/01-database/taskflow.sql) chứa cả cấu trúc PostgreSQL và 1.150 bản ghi mẫu. Nội dung 30 tệp đính kèm nằm trong [attachments/](handover/01-database/attachments/).
+[Bản sao PostgreSQL](database/taskflow.sql) gồm cấu trúc và 1.150 bản ghi mẫu. Thư mục [attachments/](database/attachments/) lưu nội dung của 30 tệp đính kèm.
 
-Xem [hướng dẫn phần 03](handover/README.md) để dựng bản demo riêng, khôi phục PostgreSQL, sinh dữ liệu mẫu và đối chiếu kết quả kiểm thử.
+- [Thiết kế CSDL và ERD](docs/database/Thiet-ke-CSDL.md) · [Khôi phục và chạy demo](docs/database/Huong-dan.md) · [Sinh dữ liệu](docs/database/Sinh-du-lieu.md)
+- [Báo cáo thử nghiệm](docs/testing/Bao-cao.md) · [Bảng kết quả và biểu đồ](docs/testing/Ket-qua.md) · [Dữ liệu vào ra](docs/testing/data/)
 
-Để đóng gói phần 03 từ phiên bản đã commit, chạy `python3 handover/tools/package.py TaskFlow-03.zip` ở gốc repo (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP gồm dữ liệu, thiết kế, minh chứng kiểm thử, hai tệp sinh dữ liệu trong `03-seed/`, công cụ và SHA256SUMS. Bàn giao mã nguồn ứng dụng riêng. Đặt thư mục `taskflow` cạnh phần 03 hoặc đặt `TASKFLOW_SRC` trỏ tới gốc dự án. Mật khẩu demo được tạo riêng khi khởi tạo.
+Tại gốc dự án, chạy `bash scripts/demo.sh install` rồi chọn `bash scripts/demo.sh restore` để phục hồi bản mẫu hoặc `bash scripts/demo.sh seed` để sinh mới. Bản demo dùng `compose.demo.yaml` và `.env.demo` riêng.
+
+Để xuất phần 03 từ commit hiện tại, chạy `python3 scripts/package.py TaskFlow-03.zip` (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP chỉ lấy dữ liệu, tài liệu liên quan, hai tệp sinh dữ liệu, công cụ chạy demo và mã kiểm tra SHA256. Chuyển mật khẩu quản trị demo qua kênh riêng.

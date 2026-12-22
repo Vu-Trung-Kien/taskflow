@@ -29,7 +29,7 @@ if (
   !env.DEMO_PASSWORD ||
   env.DEMO_PASSWORD.length < 16
 ) {
-  throw new Error('Chỉ dùng bộ demo cục bộ. Xem handover/README.md.');
+  throw new Error('Chỉ dùng bộ demo cục bộ. Xem docs/database/Huong-dan.md.');
 }
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: url.href }),

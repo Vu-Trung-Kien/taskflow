@@ -11,7 +11,7 @@
 | Frontend Vitest | 12 | 0 | 0 |
 | API trên bản phục hồi | 16 | 0 | 0 |
 
-Ba nhóm đầu có 64 ca. Nhóm thứ tư chạy riêng qua Vite và API với cơ sở dữ liệu khôi phục từ bản sao. [Bảng kết quả](Ket-qua.md) có biểu đồ và chi tiết từng ca. 11 chỉ tiêu SQL được ghi riêng trong [database.csv](database.csv). Thời gian từng ca chỉ dùng tham khảo cho lần chạy cục bộ.
+Ba nhóm đầu có 64 ca. Nhóm thứ tư chạy riêng qua Vite và API với cơ sở dữ liệu khôi phục từ bản sao. [Bảng kết quả](Ket-qua.md) có biểu đồ và chi tiết từng ca. 11 chỉ tiêu SQL được ghi riêng trong [database.csv](data/database.csv). Thời gian từng ca chỉ dùng tham khảo cho lần chạy cục bộ.
 
 ## Kết quả quan sát
 
@@ -28,9 +28,9 @@ Bảng [16 kịch bản API](Ket-qua.md#api) ghi mã HTTP, kỳ vọng và giá 
 
 ## Minh chứng và tái hiện
 
-[input.json](input.json) lưu phương thức, đường dẫn, vai trò, body và kỳ vọng. [output.json](output.json) lưu mã HTTP, giá trị đối chiếu và thời gian. Ghép hai tệp theo id. [tasks.csv](tasks.csv) là tệp xuất thực của API-16. Không lưu mật khẩu, cookie, token hoặc URL ký trước. Chạy lại bằng lệnh `bash demo.sh check` trong [hướng dẫn](../Huong-dan.md). Có thể chạy [bộ yêu cầu Postman](TaskFlow.postman_collection.json) theo thứ tự.
+[input.json](data/input.json) lưu phương thức, đường dẫn, vai trò, body và kỳ vọng. [output.json](data/output.json) lưu mã HTTP, giá trị đối chiếu và thời gian. Ghép hai tệp theo id. [tasks.csv](data/tasks.csv) là tệp xuất thực của API-16. Không lưu mật khẩu, cookie, token hoặc URL ký trước. Chạy lại bằng lệnh `bash scripts/demo.sh check` trong [hướng dẫn](../database/Huong-dan.md). Có thể chạy [bộ yêu cầu Postman](data/TaskFlow.postman_collection.json) theo thứ tự.
 
-[automated.json](automated.json) lưu tên ca, tệp nguồn, thời gian và trạng thái của Jest/Vitest. Mở tệp nguồn tương ứng trong backend hoặc frontend để xem đầu vào, mock và phép so sánh gốc. Thời gian trong bảng kết quả là mili giây. Chạy lại sau khi install bằng các lệnh sau.
+[automated.json](data/automated.json) lưu tên ca, tệp nguồn, thời gian và trạng thái của Jest/Vitest. Mở tệp nguồn tương ứng trong backend hoặc frontend để xem đầu vào, mock và phép so sánh gốc. Thời gian trong bảng kết quả là mili giây. Chạy lại sau khi install bằng các lệnh sau.
 
 ```bash
 # Trong backend

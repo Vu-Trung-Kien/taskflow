@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu TaskFlow
 
-PostgreSQL 16 lưu chín bảng nghiệp vụ. Tài liệu này mô tả cấu trúc đọc từ bản phục hồi của [bộ dữ liệu mẫu](../01-database/taskflow.sql). Bảng kỹ thuật `_prisma_migrations` ghi nhận sáu lần thay đổi cấu trúc và được tách khỏi sơ đồ nghiệp vụ.
+PostgreSQL 16 lưu chín bảng nghiệp vụ. Tài liệu này mô tả cấu trúc đọc từ bản phục hồi của [bộ dữ liệu mẫu](../../database/taskflow.sql). Bảng kỹ thuật `_prisma_migrations` ghi nhận sáu lần thay đổi cấu trúc và được tách khỏi sơ đồ nghiệp vụ.
 
 ## 1. Sơ đồ quan hệ
 

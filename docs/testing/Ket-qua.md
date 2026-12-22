@@ -29,7 +29,7 @@ API • Bản phục hồi   ████████████████ 16
 
 ## 2. Kịch bản API
 
-[Dữ liệu đầu vào](input.json) · [Phản hồi đã trích lọc](output.json) · [CSV thực tế](tasks.csv)
+[Dữ liệu đầu vào](data/input.json) · [Phản hồi đã trích lọc](data/output.json) · [CSV thực tế](data/tasks.csv)
 
 Cột kỳ vọng và thực tế ghi mã HTTP. Giá trị sau dấu • là nội dung được đối chiếu thêm. Các yêu cầu sai quyền hoặc sai trạng thái đạt khi máy chủ từ chối đúng như dự kiến.
 
@@ -54,7 +54,7 @@ Cột kỳ vọng và thực tế ghi mã HTTP. Giá trị sau dấu • là n�
 
 ### Yêu cầu theo mã ca
 
-Các đường dẫn dưới đây dùng ba ký hiệu rút gọn. Đường dẫn đầy đủ có trong [input.json](input.json). Biến `{{demoPassword}}` đại diện cho mật khẩu demo được cấp riêng.
+Các đường dẫn dưới đây dùng ba ký hiệu rút gọn. Đường dẫn đầy đủ có trong [input.json](data/input.json). Biến `{{demoPassword}}` đại diện cho mật khẩu demo được cấp riêng.
 
 - `{P}` = `/projects/03000000-0000-4000-8000-000000020001`
 - `{T}` = `/tasks/03000000-0000-4000-8000-000000030001`
@@ -83,7 +83,7 @@ Các đường dẫn dưới đây dùng ba ký hiệu rút gọn. Đường d�
 
 ## 3. Kiểm thử tự động
 
-[Kết quả gốc của Jest và Vitest](automated.json). Các nhóm bên dưới ghi rõ tệp kiểm thử trong mã nguồn ứng dụng. Tên ca và trạng thái giữ nguyên theo công cụ chạy thử.
+[Kết quả gốc của Jest và Vitest](data/automated.json). Các nhóm bên dưới ghi rõ tệp kiểm thử trong mã nguồn ứng dụng. Tên ca và trạng thái giữ nguyên theo công cụ chạy thử.
 
 ### `backend/src/auth/auth.service.spec.ts`
 
@@ -238,7 +238,7 @@ Các đường dẫn dưới đây dùng ba ký hiệu rút gọn. Đường d�
 
 ## 4. Kiểm tra cơ sở dữ liệu
 
-Kết quả từ [database.csv](database.csv), đối chiếu bằng [verify.sql](../verify.sql). Chỉ tiêu `subtasks` là một phần của `tasks`.
+Kết quả từ [database.csv](data/database.csv), đối chiếu bằng [verify.sql](../../database/verify.sql). Chỉ tiêu `subtasks` là một phần của `tasks`.
 
 | Chỉ tiêu | Kỳ vọng | Thực tế | Kết quả |
 | --- | --- | --- | --- |
