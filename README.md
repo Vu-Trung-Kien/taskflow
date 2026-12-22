@@ -106,4 +106,8 @@ Kiểm tra công khai sau khi phát hành:
 
 Tại gốc dự án, chạy `bash scripts/demo.sh install` rồi chọn `bash scripts/demo.sh restore` để phục hồi bản mẫu hoặc `bash scripts/demo.sh seed` để sinh mới. Bản demo dùng `compose.demo.yaml` và `.env.demo` riêng.
 
-Để xuất phần 03 từ commit hiện tại, chạy `python3 scripts/package.py TaskFlow-03.zip` (Python 3.9+). Dùng tên tệp mới cho mỗi lần xuất. ZIP chỉ lấy dữ liệu, tài liệu liên quan, hai tệp sinh dữ liệu, công cụ chạy demo và mã kiểm tra SHA256. Chuyển mật khẩu quản trị demo qua kênh riêng.
+### Xuất phần 03 để nộp
+
+Từ gốc kho Git, chạy `python3 scripts/package.py TaskFlow-03.zip` (Python 3.9+). Công cụ lấy các tệp đã lưu trong phiên bản Git hiện tại. Dùng tên mới mỗi lần xuất.
+
+Gói nộp gồm `README.md`, `database/`, `docs/` và `seed/`. Người chấm có thể đọc tài liệu và đối chiếu dữ liệu ngay trong gói. Mọi lệnh demo chạy ở gốc dự án TaskFlow, nơi đã có sẵn dữ liệu, script và Docker Compose. Chuyển mật khẩu quản trị demo qua kênh riêng.

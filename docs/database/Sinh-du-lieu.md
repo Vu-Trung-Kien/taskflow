@@ -1,8 +1,8 @@
 # Sinh dữ liệu mẫu TaskFlow
 
-Khi đóng gói, chương trình lấy đúng hai tệp từ mã nguồn đã commit.
+TaskFlow đã có sẵn mã sinh dữ liệu trong `backend/prisma/`. Thư mục `seed/` của phần 03 cung cấp hai bản sao để người chấm đối chiếu.
 
-| Bản sao trong ZIP | Tệp chạy trong mã nguồn chính |
+| Bản sao trong phần 03 | Tệp chạy trong mã nguồn chính |
 |---|---|
 | `seed/seed.ts` | `backend/prisma/seed.ts` |
 | `seed/schema.prisma` | `backend/prisma/schema.prisma` |
@@ -11,7 +11,7 @@ Dùng các bản sao để đọc và đối chiếu. Chương trình thực thi
 
 ## Sinh mới
 
-Nếu dùng ZIP, đặt thư mục mã nguồn `taskflow` cạnh thư mục phần 03. Nếu chọn vị trí khác, đặt `TASKFLOW_SRC` trỏ tới thư mục chứa `backend` và `frontend`. Từ gốc dự án hoặc gốc phần 03 đã giải nén, chạy trên CSDL demo trống
+Sau khi [chuẩn bị môi trường](Huong-dan.md), mở terminal ở gốc dự án TaskFlow và chạy các lệnh sau trên CSDL demo trống. Nếu đã cài đặt, bỏ qua lệnh đầu tiên.
 
 ```bash
 bash scripts/demo.sh install

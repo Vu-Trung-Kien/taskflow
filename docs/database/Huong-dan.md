@@ -4,19 +4,13 @@ Bộ thực hành dành cho PostgreSQL 16 và SeaweedFS. Bản nộp dùng 100% 
 
 ## 1. Chuẩn bị và khôi phục
 
-**Trong kho Git**, mở terminal tại gốc dự án TaskFlow, nơi có `scripts/`, `database/` và `compose.demo.yaml`.
+Dự án TaskFlow đã chứa dữ liệu mẫu, mã sinh và cấu hình chạy thử. Nếu chưa có mã nguồn, mở https://github.com/Vu-Trung-Kien/taskflow, chọn **Code → Download ZIP** rồi giải nén.
 
-**Với gói nộp phần 03**, có thể đọc dữ liệu, thiết kế và kết quả kiểm thử hoặc nạp SQL trực tiếp. Để chạy demo hoặc sinh dữ liệu mới, tải mã nguồn theo liên kết trong `README.md` của ZIP. Đặt thư mục `taskflow` cạnh thư mục `03 - Dataset và dữ liệu` rồi mở terminal trong thư mục phần 03. Các lệnh bên dưới dùng chung cho cả hai cách.
-
-Nếu thư mục mã nguồn có tên khác hoặc nằm ở vị trí khác, chạy lệnh sau trong mỗi terminal, thay đường dẫn ví dụ bằng thư mục chứa cả backend và frontend.
-
-```bash
-export TASKFLOW_SRC="/duong/dan/toi/taskflow"
-```
+**Chạy mọi lệnh dưới đây tại gốc dự án TaskFlow**, nơi có `backend/`, `frontend/`, `scripts/` và `compose.demo.yaml`. Bạn có thể chạy ngay từ mã nguồn mà không cần tải gói phần 03.
 
 Dùng Linux, macOS hoặc WSL với Bash, Node.js 24, npm, Docker Compose v2, OpenSSL, awk và kết nối tải gói npm cùng hai image Docker.
 
-Nếu giữ lại volume của bản demo trước, chuyển tệp `.env` của bản demo đó thành `.env.demo` ở gốc dự án trước khi chạy. Giữ nguyên `.env` của môi trường phát triển.
+Nếu dùng lại volume của bản demo đã có, giữ nguyên tệp `.env.demo` tương ứng để tiếp tục dùng mật khẩu cũ.
 
 Nếu được cấp **access.private**, đặt tệp cạnh `compose.demo.yaml` trước lệnh đầu tiên. Khi chưa có `.env.demo` và thiếu tệp này, chương trình tạo mật khẩu mới. Chỉ dùng trên máy thực hành. Không đưa tệp này hoặc `.env.demo` lên Git, Drive công khai hay vào ZIP. Không dùng tài khoản AWS.
 
@@ -28,7 +22,7 @@ bash scripts/demo.sh verify
 
 Lệnh install dùng hai lockfile trong thư mục mã nguồn chính để cài phụ thuộc, tạo Prisma Client 7 và build NestJS. Lệnh restore tạo hai dịch vụ riêng, nạp toàn bộ SQL vào CSDL trống, đổi mật khẩu tài khoản mẫu theo cấu hình cục bộ và ghi lại 30 đối tượng S3. Mỗi tệp được đọc lại và đối chiếu từng byte. Lệnh verify in 11 dòng theo thứ tự chỉ tiêu, kỳ vọng, thực tế, kết quả. Tất cả phải kết thúc bằng `t` trước khi thay đổi dữ liệu.
 
-**Nếu chỉ cần khôi phục PostgreSQL**, dùng `psql` của PostgreSQL 16 đã cập nhật trên một CSDL trống. Từ gốc dự án hoặc thư mục phần 03, thay tên tài khoản và CSDL trong ví dụ bằng thông tin trên máy của bạn.
+**Nếu chỉ cần khôi phục PostgreSQL**, dùng `psql` của PostgreSQL 16 đã cập nhật trên một CSDL trống. Thay tên tài khoản và CSDL trong ví dụ bằng thông tin trên máy của bạn.
 
 ```bash
 psql -X -v ON_ERROR_STOP=1 --single-transaction -U taskflow -d taskflow_demo -f database/taskflow.sql
@@ -50,19 +44,19 @@ Dữ liệu nằm ngay sau các dòng `COPY ... FROM stdin` trong bản sao. Kh�
 | Tài khoản ứng dụng | owner@example.test, member@example.test, viewer@example.test dùng DEMO_PASSWORD |
 | Cấu hình riêng | Hai giá trị nằm trong access.private nếu đã cấp, hoặc trong .env.demo được tạo tại máy sau lần chạy đầu |
 
-Mở hai terminal ở gốc dự án hoặc thư mục phần 03. Chạy `bash scripts/demo.sh api` ở terminal thứ nhất và `bash scripts/demo.sh ui` ở terminal thứ hai. Đợi NestJS khởi động trên cổng 3000 rồi mở http://127.0.0.1:5173 trên cùng máy. Dùng Chrome hoặc Firefox. Vite chuyển tiếp các yêu cầu API. Tránh mở cổng ra Internet.
+Mở hai terminal tại gốc dự án TaskFlow. Chạy `bash scripts/demo.sh api` ở terminal thứ nhất và `bash scripts/demo.sh ui` ở terminal thứ hai. Đợi NestJS khởi động trên cổng 3000 rồi mở http://127.0.0.1:5173 trên cùng máy. Dùng Chrome hoặc Firefox. Vite chuyển tiếp các yêu cầu API. Tránh mở cổng ra Internet.
 
 Ở terminal thứ ba chạy `bash scripts/demo.sh check`. Lệnh kiểm tra 16 ca và ghi kết quả mới vào `results/`. So sánh với `docs/testing/data/` theo mã API. Chạy trên bản mẫu nguyên trạng. Nếu gặp HTTP 429, chờ hết cửa sổ giới hạn đăng nhập một phút. Có thể nhập collection vào Postman, điền biến demoPassword ở máy cá nhân rồi chạy cả collection theo thứ tự bằng Runner. Collection kiểm tra mã HTTP. Script check kiểm tra thêm nội dung, kể cả chữ ký tải tệp qua yêu cầu tải thực tế.
 
 Để dừng, nhấn Ctrl+C ở hai terminal rồi chạy `bash scripts/demo.sh stop`. Mở lại bằng `bash scripts/demo.sh up`, sau đó chạy api và ui. Giữ nguyên .env.demo cho lần khởi động sau. Nếu lỗi khi nạp, xem trạng thái Docker và các cổng, giữ nguyên volume. Nếu SQL đã nạp và dịch vụ lưu trữ vừa sẵn sàng, dùng seed để ghi lại tệp. Restore từ chối CSDL đã có bảng.
 
-## 3. Thành phần và cách khai thác
+## 3. Thành phần trong dự án và cách khai thác
 
 | Đường dẫn | Nội dung |
 |---|---|
 | [database/](../../database/README.md) | Bản sao PostgreSQL, 30 tệp mẫu và [11 phép kiểm tra](../../database/verify.sql). |
 | [docs/database/](Thiet-ke-CSDL.md) | Thiết kế, ERD, từ điển chín bảng nghiệp vụ và [hướng dẫn sinh dữ liệu](Sinh-du-lieu.md). |
-| backend/prisma/ | Mã sinh và schema trong dự án chính. ZIP có bản sao hai tệp trong `seed/` để đọc và đối chiếu. |
+| backend/prisma/ | Mã sinh và schema mà script sử dụng. Gói nộp phần 03 có bản sao hai tệp này trong `seed/` để đối chiếu. |
 | docs/testing/ | [Báo cáo](../testing/Bao-cao.md), [bảng kết quả và biểu đồ](../testing/Ket-qua.md), [JSON, CSV và Postman](../testing/data/). |
 | scripts/ | `demo.sh`, `demo-env.sh` và `check.mjs` dùng với `compose.demo.yaml` tại gốc. |
 

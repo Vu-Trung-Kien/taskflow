@@ -1,5 +1,4 @@
 """Build the data submission from one Git revision without the application trees."""
-import hashlib
 import subprocess
 import sys
 import zipfile
@@ -15,8 +14,7 @@ seed_files = {
 paths = [
     'database/README.md', 'database/taskflow.sql', 'database/verify.sql',
     'database/attachments', 'docs/database', 'docs/testing',
-    'compose.demo.yaml', 'scripts/demo.sh', 'scripts/check.mjs',
-    'scripts/demo-env.sh', *seed_files,
+    *seed_files,
 ]
 
 
@@ -42,25 +40,38 @@ for required in paths:
     if required not in files and not any(f.startswith(required + '/') for f in files):
         raise SystemExit(f'Missing committed data: {required}')
 
-readme = f"""# TaskFlow · 03 — Dataset và dữ liệu
+readme = """# TaskFlow — Dataset và dữ liệu
 
-- [Bản sao PostgreSQL và tệp đính kèm](database/README.md)
-- [Thiết kế CSDL](docs/database/Thiet-ke-CSDL.md)
-- [Khôi phục và chạy demo](docs/database/Huong-dan.md)
-- [Sinh dữ liệu](docs/database/Sinh-du-lieu.md) · [Mã sinh](seed/seed.ts) · [Schema](seed/schema.prisma)
-- [Báo cáo kiểm thử](docs/testing/Bao-cao.md) · [Kết quả](docs/testing/Ket-qua.md)
+## Nội dung phần 03
 
-Để chạy demo, đặt [mã nguồn tại commit {revision}](https://github.com/Vu-Trung-Kien/taskflow/tree/{revision})
-trong thư mục `taskflow` cạnh thư mục phần 03 hoặc đặt biến `TASKFLOW_SRC` trỏ tới gốc dự án.
+- `database/taskflow.sql` chứa cấu trúc PostgreSQL và 1.150 bản ghi mẫu.
+- `database/attachments/` chứa 30 tệp đính kèm. `database/verify.sql` kiểm tra 11 chỉ tiêu.
+- `docs/database/` chứa thiết kế CSDL, sơ đồ ERD, hướng dẫn khôi phục và sinh dữ liệu.
+- `docs/testing/` chứa báo cáo, bảng kết quả và biểu đồ. Dữ liệu vào ra nằm trong `docs/testing/data/`.
+- `seed/` chứa bản sao mã sinh dữ liệu và mô hình Prisma để đối chiếu.
+
+## Chạy thử TaskFlow
+
+Mã nguồn đã có sẵn dữ liệu và công cụ chạy thử. Nếu chưa có mã nguồn, tải tại
+https://github.com/Vu-Trung-Kien/taskflow bằng cách chọn Code → Download ZIP và giải nén.
+
+Mở terminal tại gốc dự án, nơi có `backend/`, `frontend/` và `scripts/`.
+Xem yêu cầu cài đặt trong `docs/database/Huong-dan.md`. Chạy lần lượt các lệnh
+sau để khôi phục bản mẫu trên cơ sở dữ liệu demo trống.
+
+```bash
+bash scripts/demo.sh install
+bash scripts/demo.sh restore
+bash scripts/demo.sh verify
+```
+
+Để sinh dữ liệu mới trên cơ sở dữ liệu trống, thay bước `restore` bằng
+`bash scripts/demo.sh seed`. Xem `docs/database/Sinh-du-lieu.md` để biết chi tiết.
 """
-checksums = []
-with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
-    def add(target, data):
-        checksums.append(hashlib.sha256(data).hexdigest() + '  ' + target)
-        archive.writestr(prefix + target, data)
 
-    add('README.md', readme.encode())
+with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr(prefix + 'README.md', readme)
     for name, oid in files.items():
-        add(seed_files.get(name, name), git('cat-file', 'blob', oid))
-    archive.writestr(prefix + 'SHA256SUMS', '\n'.join(checksums) + '\n')
-print(output, len(checksums), 'files plus SHA256SUMS')
+        target = seed_files.get(name, name)
+        archive.writestr(prefix + target, git('cat-file', 'blob', oid))
+print(output, len(files) + 1, 'files')
